@@ -512,6 +512,13 @@ body {
   }
 }
 
+/* The partners' logo strip (LogoMarquee): the track holds two identical halves. */
+@keyframes logo-marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
 /* The icon buttons' red light, circling the edge. */
 @keyframes btn-orbit {
   to {
