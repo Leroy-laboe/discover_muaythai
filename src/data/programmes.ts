@@ -39,7 +39,7 @@ export const programmes = {
       summary: "Bringing professional Muay Thai\ntraining to schools, workplaces\nand communities.",
       icon: "van",
       href: "#programme-mobile",
-      photo: { src: "/images/programmes/card-mobile.webp", alt: "A Discover Muaythai coach leading a class of students outside their school." },
+      photo: { src: "/images/programmes/card-mobile.webp", alt: "A Muay Thai fighter demonstrating a knee strike on mats in a shopping mall, a partner kneeling in front of him." },
     },
     {
       title: "Sports\nEntrepreneurship",
@@ -48,7 +48,7 @@ export const programmes = {
       href: "#programme-entrepreneurship",
       photo: {
         src: "/images/programmes/card-entrepreneurship.webp",
-        alt: "A young coach presenting mindset, goals, leadership and entrepreneurship to a group.",
+        alt: "A Discover Muaythai coach leading a youth entrepreneurship workshop around a table.",
       },
     },
     {
@@ -56,7 +56,7 @@ export const programmes = {
       summary: "Working with organisations to\ndeliver social-impact programmes\nthat create lasting change.",
       icon: "people",
       href: "#programme-csr",
-      photo: { src: "/images/programmes/card-csr.webp", alt: "Volunteers and coaches joining hands in a team huddle." },
+      photo: { src: "/images/programmes/card-csr.webp", alt: "Partners from different organisations around a round table at a workshop, one of them speaking into a microphone." },
     },
   ] satisfies Programme[],
   explore: { label: "Explore All Services", href: "#all-programmes" },

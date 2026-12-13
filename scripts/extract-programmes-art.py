@@ -57,11 +57,18 @@ ON_CARD = {
     "entrepreneurship": [(903, 531, 981, 604), (882, 606, 1150, 756), (1148, 698, 1205, 755)],
     "csr": [(1283, 531, 1360, 604), (1262, 605, 1530, 756), (1542, 698, 1599, 755)],
 }
-# The client's own photos for cards, with the point to centre the crop on
-# (0-1 across, down): the academy, on the coach holding the pads and the
-# student punching them.
+# The client's own photos for cards: (path, focus, part). The whole photo is
+# shown across the card (see client_photo), placed at the top so the people sit
+# clear of the copy; `focus` (0-1 across, down) only matters where the photo is
+# taller than the card. `part` (x0, y0, x1, y1), optional, is the part of the
+# photo to use: the workshop photo's caption strip is cut off. The originals are
+# kept out of the site, in assets/photos.
+PHOTOS = ROOT / "assets" / "photos"
 CLIENT_PHOTOS = {
-    "gym": (ROOT / "public" / "images" / "academy.jpeg", (0.87, 0.5)),
+    "gym": (PHOTOS / "academy.jpeg", (0.5, 0.0)),
+    "mobile": (PHOTOS / "mobile.jpeg", (0.5, 0.25)),
+    "entrepreneurship": (PHOTOS / "building midset.jpeg", (0.5, 0.0), (0, 0, 2000, 1240)),
+    "csr": (PHOTOS / "CRS.jpeg", (0.5, 0.0)),
 }
 # Copy and controls on the paper.
 COPY = [
@@ -131,17 +138,53 @@ def unred(photo, y0):
     return photo * (1 - w) + neutral * w
 
 
-def client_photo(path, focus, size):
-    """The photo scaled to cover `size`, cropped around `focus`."""
+def client_photo(path, focus, size, part=None):
+    """The photo (or its `part`), whole, on a card of `size`.
+
+    A photo wider than the card is fitted to the card's width and placed by
+    `focus` (at the top for 0); the rest of the card is the same photo scaled
+    to cover it, blurred and darkened, and the photo's edges melt into it. A
+    photo as tall as the card or taller simply covers it, cropped around
+    `focus`. Either way the card darkens towards its foot, where the white
+    copy sits (the mockup's photos are dark there already).
+    """
     src = Image.open(path).convert("RGB")
-    k = max(size[0] / src.width, size[1] / src.height)
-    src = src.resize((round(src.width * k), round(src.height * k)), Image.Resampling.LANCZOS)
-    x = round((src.width - size[0]) * focus[0])
-    y = round((src.height - size[1]) * focus[1])
-    out = np.asarray(src.crop((x, y, x + size[0], y + size[1])), float)
-    t = np.clip((np.linspace(0, 1, size[1]) - 0.38) / 0.4, 0, 1)
+    if part:
+        src = src.crop(part)
+    w, h = size
+
+    def cover(img):
+        k = max(w / img.width, h / img.height)
+        img = img.resize((round(img.width * k), round(img.height * k)), Image.Resampling.LANCZOS)
+        x = round((img.width - w) * focus[0])
+        y = round((img.height - h) * focus[1])
+        return np.asarray(img.crop((x, y, x + w, y + h)), float)
+
+    fh = round(src.height * w / src.width)
+    if fh >= h * 0.95:
+        out = cover(src)
+    else:
+        back = cover(src)
+        back = np.stack([ndi.gaussian_filter(back[..., c], w * 0.035) for c in range(3)], -1) * 0.5
+        front = np.asarray(src.resize((w, fh), Image.Resampling.LANCZOS), float)
+        y0 = round((h - fh) * focus[1])
+        # Feather: the foot (and the top, if the photo is lower), a sliver at the sides.
+        fy = np.ones(fh)
+        foot = max(1, round(fh * 0.22))
+        fy[-foot:] = np.linspace(1, 0, foot)
+        if y0 > 0:
+            fy[:foot] = np.minimum(fy[:foot], np.linspace(0, 1, foot))
+        side = max(1, round(w * 0.025))
+        fx = np.ones(w)
+        fx[:side] = np.linspace(0, 1, side)
+        fx[-side:] = np.linspace(1, 0, side)
+        a = (fy[:, None] * fx[None, :]) ** 1.5
+        a = (a * a * (3 - 2 * a))[..., None]
+        out = back.copy()
+        out[y0 : y0 + fh] = front * a + back[y0 : y0 + fh] * (1 - a)
+    t = np.clip((np.linspace(0, 1, h) - 0.38) / 0.4, 0, 1)
     shade = 1 - 0.62 * (t * t * (3 - 2 * t))
-    return Image.fromarray((out * shade[:, None, None]).round().astype(np.uint8))
+    return Image.fromarray(np.clip(out * shade[:, None, None], 0, 255).round().astype(np.uint8))
 
 
 def brush_layer(mock, clean, box, paint, keep, floor=0.1):
@@ -173,8 +216,8 @@ def main():
     for name, card in CARDS.items():
         bx0, by0, bx1, by1 = card_box(card)
         if name in CLIENT_PHOTOS and CLIENT_PHOTOS[name][0].exists():
-            path, focus = CLIENT_PHOTOS[name]
-            client_photo(path, focus, ((bx1 - bx0) * 2, (by1 - by0) * 2)).save(OUT / f"card-{name}.webp", quality=88, method=6)
+            path, focus, *part = CLIENT_PHOTOS[name]
+            client_photo(path, focus, ((bx1 - bx0) * 2, (by1 - by0) * 2), *part).save(OUT / f"card-{name}.webp", quality=88, method=6)
             continue
         # The first card's red frame and inner glow sit inside its edge.
         inside = card_mask(shape, card, grow=-8 if name == "gym" else -5)
