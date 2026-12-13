@@ -208,6 +208,8 @@ export function ContactSection() {
                       >
                         <Link
                           href={a.href}
+                          // WhatsApp (and any other site) opens in a new tab.
+                          {...(a.href.startsWith("http") && { target: "_blank", rel: "noopener noreferrer" })}
                           // The first is the call to action; the others liquid glass, a step down.
                           className={`${buttonClass({ variant: a.primary ? "primary" : "liquid", surface: "light" })} flex w-full justify-start gap-3 px-5 lg:size-full lg:gap-0 lg:px-0`}
                         >
@@ -267,12 +269,14 @@ export function ContactSection() {
                           <m.li key={s.network} variants={popIn} className="lg:absolute lg:left-[calc(var(--u)*22.5)]" style={{ top: `calc(var(--u) * ${CIRCLE_TOPS[i]})` }}>
                             <Link
                               href={s.href}
-                              aria-label={s.label}
+                              // The profiles open in a new tab; the placeholders stay on the page.
+                              {...(s.href.startsWith("http") && { target: "_blank", rel: "noopener noreferrer" })}
+                              aria-label={s.href.startsWith("http") ? `${s.label} (opens in a new tab)` : s.label}
                               className={`flex size-12 items-center justify-center rounded-full bg-[radial-gradient(circle_at_50%_30%,#3a3a3f,#141416_70%)] text-white shadow-[0_0_0_1px_rgb(255_255_255/0.14),0_6px_14px_rgb(0_0_0/0.6)] transition-[box-shadow,scale] duration-300 ease-strike hover:scale-105 hover:shadow-[0_0_0_2px_#ff2a35,0_0_18px_rgb(255_20_40/0.6)] lg:size-[calc(var(--u)*69)] ${
                                 i === 0 ? "shadow-[0_0_0_2px_#ff2a35,0_0_18px_rgb(255_20_40/0.55)] lg:shadow-[0_0_0_calc(var(--u)*2.5)_#ff2a35,0_0_calc(var(--u)*20)_rgb(255_20_40/0.55)]" : "lg:shadow-[0_0_0_calc(var(--u)*1.2)_rgb(255_255_255/0.16),0_calc(var(--u)*6)_calc(var(--u)*14)_rgb(0_0_0/0.6)]"
                               }`}
                             >
-                              <SocialIcon network={s.network} className="size-[46%]" />
+                              <SocialIcon network={s.network} className={s.network === "x" ? "size-[38%]" : "size-[48%]"} />
                             </Link>
                           </m.li>
                         ))}

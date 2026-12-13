@@ -7,8 +7,9 @@ import { contactLinks } from "@/data/navigation";
  * on the hero's grid.
  * TODO(content): the email address, the phone number (the mockup's "+60 3-XXXX
  * XXXX" is a placeholder) and the copy are the mockup's; confirm them with DMT.
- * TODO(links): the social profiles, booking, privacy and terms links are
- * placeholder anchors until DMT gives the addresses (or the pages exist).
+ * The Facebook and Instagram links are DMT's own pages.
+ * TODO(links): X, YouTube, booking, privacy and terms are placeholder anchors
+ * until DMT gives the addresses (or the pages exist).
  */
 const EMAIL = "info@dmtmalaysia.org";
 const MEETING = { label: "Book a Meeting", href: "#book-a-meeting" };
@@ -45,9 +46,9 @@ export const footer = {
   year: 2026, // TODO(content): the copyright year (a fixed page can't read the date; update it each January)
   tagline: "Empowering young people\nthrough Muay Thai, education\nand personal development\nacross Malaysia.",
   social: [
-    { network: "facebook", label: "DMT on Facebook", href: "#facebook" },
+    { network: "facebook", label: "DMT on Facebook", href: "https://www.facebook.com/dmtmalaysia" },
     { network: "x", label: "DMT on X", href: "#x" },
-    { network: "instagram", label: "DMT on Instagram", href: "#instagram" },
+    { network: "instagram", label: "DMT on Instagram", href: "https://www.instagram.com/discovermuaythai" },
     { network: "youtube", label: "DMT on YouTube", href: "#youtube" },
   ] satisfies { network: Network; label: string; href: string }[],
   quickLinks: [

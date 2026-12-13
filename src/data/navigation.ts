@@ -45,11 +45,12 @@ export const searchLink: NavItem = { label: "Search", href: "#search" };
 
 /**
  * Floating contact buttons (bottom-right on every page).
- * TODO(links): WhatsApp needs the academy's number as https://wa.me/<number>
- * (international format, digits only); the chat button needs a chat service or contact page.
+ * WhatsApp opens a chat (https://wa.me/<number>: country code and number, digits only).
+ * TODO(content): the number is a test number for now; put DMT's own in before launch.
+ * TODO(links): the chat button needs a chat service or contact page.
  */
 export const contactLinks = {
-  whatsapp: { label: "Chat with us on WhatsApp", href: "#whatsapp" },
+  whatsapp: { label: "Chat with us on WhatsApp", href: "https://wa.me/601128740906" },
   chat: { label: "Send us a message", href: "#contact" },
 };
 

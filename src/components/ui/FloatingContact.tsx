@@ -16,6 +16,9 @@ export function FloatingContact() {
     <div className="fixed bottom-[5.25rem] right-4 z-40 flex flex-col gap-2.5 sm:bottom-28 sm:right-6 lg:bottom-[max(1.25rem,calc(var(--u)*73))] lg:right-[max(1.25rem,calc(var(--u)*33))] lg:gap-[max(0.75rem,calc(var(--u)*17))]">
       <Link
         href={contactLinks.whatsapp.href}
+        // WhatsApp opens in a new tab (or the app), leaving the site where it was.
+        target="_blank"
+        rel="noopener noreferrer"
         className={`${circle} bg-whatsapp shadow-[0_10px_30px_-8px_rgb(18_207_58/0.6)]`}
       >
         <span className="sr-only">{contactLinks.whatsapp.label}</span>
