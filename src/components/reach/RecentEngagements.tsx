@@ -172,7 +172,7 @@ export function RecentEngagements({ cues }: { cues: { heading: number; cards: nu
             <ChevronLeft strokeWidth={2.75} className="size-5 -translate-x-px lg:size-[calc(var(--u)*21)]" />
           </ArrowButton>
         </m.div>
-        <m.div variants={copyItem} custom={1} className="flex items-center gap-2 lg:absolute lg:left-[calc(var(--u)*746)] lg:top-[calc(var(--u)*887)] lg:gap-[calc(var(--u)*9)]">
+        <m.div variants={copyItem} custom={1} className="flex items-center gap-2 lg:absolute lg:left-[calc(var(--u)*836)] lg:top-[calc(var(--u)*887)] lg:-translate-x-1/2 lg:gap-[calc(var(--u)*9)]">
           {recent.cards.map((card, i) => {
             const on = (wide ? dash : current) === i;
             return (
@@ -219,11 +219,12 @@ function EngagementCard({ card }: { card: Engagement }) {
               fill
               sizes="(width >= 64rem) 29vw, 84vw"
               className="object-cover transition-transform duration-700 ease-strike group-hover/eng:scale-105"
+              style={{ objectPosition: card.photo.focus }}
             />
           </m.span>
         </span>
-        {/* Phones: the photo is cropped tighter, so the copy gets its own shade. */}
-        <span aria-hidden className="absolute inset-0 bg-[linear-gradient(90deg,rgb(8_8_10/0.7),rgb(8_8_10/0.25)_70%,transparent)] lg:hidden" />
+        {/* A shade behind the copy (the stories' photos are lighter than the mockup's). */}
+        <span aria-hidden className="absolute inset-0 bg-[linear-gradient(90deg,rgb(8_8_10/0.7),rgb(8_8_10/0.25)_70%,transparent)] lg:bg-[linear-gradient(90deg,rgb(8_8_10/0.74),rgb(8_8_10/0.45)_50%,rgb(8_8_10/0.08)_85%)]" />
         <span className="absolute left-6 top-9 rounded-full bg-[#d10f2a] px-3 py-1 text-[0.8125rem] font-medium leading-tight lg:left-[calc(var(--u)*24)] lg:top-[calc(var(--u)*43)] lg:h-[calc(var(--u)*28)] lg:px-[calc(var(--u)*12)] lg:py-0 lg:text-[max(0.6875rem,calc(var(--u)*15.5))] lg:leading-[calc(var(--u)*28)]">
           {card.tag}
         </span>

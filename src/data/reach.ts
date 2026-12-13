@@ -1,10 +1,11 @@
 import type { LineIconName } from "@/components/ui/LineIcon";
+import { news, type NewsStory } from "@/data/news";
 
 /**
  * "Our Reach & Current Engagements" (the section after the programmes), from
  * the client's mockup. Positions are mockup px on the hero's grid (1672×941).
- * TODO(content): the figures, regions and engagements are the mockup's;
- * confirm them with DMT (the engagements and their dates are examples).
+ * TODO(content): the figures and regions are the mockup's; confirm them with
+ * DMT. The engagements are DMT's news stories (src/data/news.ts).
  * TODO(links): placeholder anchors until the pages exist.
  */
 export interface Region {
@@ -29,7 +30,33 @@ export interface Engagement {
   date: string;
   dateLabel: string;
   href: string;
-  photo: { src: string; alt: string };
+  photo: { src: string; alt: string; focus: string };
+}
+
+/** A title over two lines of about the same length (the desktop cards' break). */
+function twoLines(title: string) {
+  const words = title.split(" ");
+  let best = title;
+  let longest = Infinity;
+  for (let i = 1; i < words.length; i++) {
+    const lead = words.slice(0, i).join(" ");
+    const rest = words.slice(i).join(" ");
+    const length = Math.max(lead.length, rest.length);
+    if (length < longest) [best, longest] = [`${lead}\n${rest}`, length];
+  }
+  return best;
+}
+
+/** A news story as an engagement card: the same tag, title, date and photo. */
+function engagementFrom(story: NewsStory): Engagement {
+  return {
+    tag: story.tag.label,
+    title: twoLines(story.title),
+    date: story.date,
+    dateLabel: story.dateLabel,
+    href: story.href,
+    photo: { src: story.photo.src, alt: story.photo.alt, focus: story.photo.focus.wide },
+  };
 }
 
 export const reach = {
@@ -97,31 +124,6 @@ export const reach = {
   recent: {
     heading: "Recent Engagements",
     viewAll: { label: "View All Updates", href: "#updates" },
-    cards: [
-      {
-        tag: "School Programme",
-        title: "Muay Thai Training at\nSMK Alor Setar",
-        date: "2026-11-12",
-        dateLabel: "12 Nov 2026",
-        href: "#engagement-smk-alor-setar",
-        photo: { src: "/images/reach/engagement-1.webp", alt: "A student in red gloves throwing a punch, classmates behind him." },
-      },
-      {
-        tag: "Corporate",
-        title: "Team Building for\nCompany Partners",
-        date: "2026-10-29",
-        dateLabel: "29 Oct 2026",
-        href: "#engagement-team-building",
-        photo: { src: "/images/reach/engagement-2.webp", alt: "A coach applauding a group of company staff in training shirts." },
-      },
-      {
-        tag: "Community",
-        title: "Youth Development\nProgramme in Sabah",
-        date: "2026-10-18",
-        dateLabel: "18 Oct 2026",
-        href: "#engagement-sabah-youth",
-        photo: { src: "/images/reach/engagement-3.webp", alt: "A coach talking to young people sitting on a playing field." },
-      },
-    ] satisfies Engagement[],
+    cards: news.stories.map(engagementFrom),
   },
 };
