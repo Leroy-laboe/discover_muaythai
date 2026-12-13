@@ -1,20 +1,33 @@
 /**
  * "Our Partners & Collaborators" (the section after the news), from the
  * client's mockup. Positions are mockup px on the hero's grid (1672×941).
- * TODO(content): the organisations, their logos and the three collaborations
- * are the mockup's. Confirm with DMT that it has worked with each of them, and
- * get their permission and official logo files before launch: the logos here
- * are cut from the mockup, not the organisations' own artwork, and the photo
- * shows a partner's polo shirt.
+ * TODO(content): PETRONAS, IQUINAS and YaSan Hatalega, their logos, the
+ * IQUINAS card's photo and the PETRONAS card's copy are the mockup's or ours.
+ * Confirm with DMT that it has worked with each of them (and what it did for
+ * PETRONAS), and get their permission and official logo files before launch:
+ * the logos here are cut from the mockup, not the organisations' own artwork,
+ * and the photo shows a partner's polo shirt.
+ * Maybank, INSKEN and Albukhary International University (AIU) are the
+ * client's own: the self-defence workshop for Maybank's staff, the sports
+ * business training with INSKEN and ISBCE 2026 at AIU (the news stories of the
+ * same names). The client's photos on the Maybank, INSKEN, AIU, PETRONAS and
+ * YaSan Hatalega cards are cut to the card's shape by
+ * scripts/prepare-partner-photos.py.
+ * Their logos are the client's files too (Maybank's and AIU's are emblems only,
+ * so the name is set beside them), trimmed by the same script.
+ * TODO(content): the client's "team build" photo for the IQUINAS card (not in
+ * public/images yet).
  * TODO(links): placeholder anchors until the partner pages exist.
  */
-export type PartnerId = "petronas" | "iquinas" | "yasan";
+export type PartnerId = "maybank" | "insken" | "aiu" | "petronas" | "iquinas" | "yasan";
 
 export interface Partner {
   id: PartnerId;
   name: string;
   /** The logo, and its size in the logo strip (mockup px; it is drawn smaller on the cards). */
   logo: { src: string; width: number; height: number };
+  /** For a logo that is only an emblem: the name set in type beside it ("\n": the rest in a smaller line under it). */
+  lockup?: string;
 }
 
 export interface Collaboration {
@@ -27,6 +40,14 @@ export interface Collaboration {
 }
 
 const partnerList: Partner[] = [
+  { id: "maybank", name: "Maybank", logo: { src: "/images/partners/logo-maybank.webp", width: 64, height: 64 }, lockup: "Maybank" },
+  { id: "insken", name: "INSKEN", logo: { src: "/images/partners/logo-insken.webp", width: 167, height: 64 } },
+  {
+    id: "aiu",
+    name: "Albukhary International University",
+    logo: { src: "/images/partners/logo-aiu.webp", width: 64, height: 64 },
+    lockup: "Albukhary\nInternational University",
+  },
   { id: "petronas", name: "PETRONAS", logo: { src: "/images/partners/logo-petronas.webp", width: 222, height: 83 } },
   { id: "iquinas", name: "IQUINAS", logo: { src: "/images/partners/logo-iquinas.webp", width: 206, height: 50 } },
   { id: "yasan", name: "YaSan Hatalega", logo: { src: "/images/partners/logo-yasan.webp", width: 231, height: 69 } },
@@ -55,14 +76,47 @@ export const partners = {
   },
   collaborations: [
     {
+      partner: "maybank",
+      tag: "Corporate Workshop",
+      description: "Self-defence training\nfor staff during\nMental Health Week.",
+      href: "#partner-maybank",
+      photo: {
+        src: "/images/partners/card-maybank.webp",
+        alt: "Maybank staff, barefoot in a meeting hall, holding their fists up in a guard during a Discover Muaythai self-defence workshop.",
+        focus: "40% 50%",
+      },
+    },
+    {
+      partner: "insken",
+      tag: "Entrepreneurship",
+      description: "Training that upskilled\nover 50 people in the\nsports industry.",
+      href: "#partner-insken",
+      photo: {
+        src: "/images/partners/card-insken.webp",
+        alt: "Four men in INSKEN T-shirts outside the INSKEN building, under its Institut Keusahawanan Negara sign.",
+        focus: "50% 50%",
+      },
+    },
+    {
+      partner: "aiu",
+      tag: "University Event",
+      description: "ISBCE 2026: a social\nbusiness conference and\nexhibition in Alor Setar.",
+      href: "#partner-aiu",
+      photo: {
+        src: "/images/partners/card-aiu.webp",
+        alt: "A Discover Muaythai representative on stage at ISBCE 2026, holding a gift with two Albukhary International University hosts.",
+        focus: "50% 50%",
+      },
+    },
+    {
       partner: "petronas",
-      tag: "CSR Programme",
-      description: "Youth development and\nlife skills programme for\nlocal communities.",
+      tag: "Corporate Training",
+      description: "Talks and workshops on\ndiscipline, resilience\nand teamwork for staff.",
       href: "#partner-petronas",
       photo: {
-        src: "/images/partners/card-1.webp",
-        alt: "A Discover Muaythai coach, seen from behind, leading rows of students in blue sports kit on a school field.",
-        focus: "50% 50%",
+        src: "/images/partners/card-petronas.webp",
+        alt: "A Discover Muaythai speaker in a white shirt holding up a laptop of photos as he talks to a seated audience.",
+        focus: "35% 50%",
       },
     },
     {
@@ -82,9 +136,9 @@ export const partners = {
       description: "Bringing Muay Thai\ntraining to schools\nand youth groups.",
       href: "#partner-yasan-hatalega",
       photo: {
-        src: "/images/partners/card-3.webp",
-        alt: "A grinning boy in boxing gloves and a Discover Muaythai shirt, with other boys training behind him.",
-        focus: "55% 50%",
+        src: "/images/partners/card-yasan.webp",
+        alt: "Young people in running kit jogging along a tree-lined park path, one in a Discover Muaythai vest.",
+        focus: "50% 50%",
       },
     },
   ] satisfies Collaboration[],

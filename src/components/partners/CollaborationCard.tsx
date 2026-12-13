@@ -7,6 +7,7 @@ import { m, type Variants } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import { partnerById, type Collaboration } from "@/data/partners";
 import { copyItem, easeStrike } from "@/lib/animations";
+import { PartnerLogo } from "./PartnerLogo";
 
 const settle = { duration: 0.9, ease: easeStrike };
 
@@ -53,19 +54,16 @@ export function CollaborationCard({ item }: { item: Collaboration }) {
 
       <div className="min-w-0 flex-1 py-4 pl-4 pr-12 lg:py-0 lg:pl-[calc(var(--u)*33)] lg:pr-[calc(var(--u)*8)] lg:pt-[calc(var(--u)*5.5)]">
         <m.div variants={copyItem} custom={-1} className="flex h-9 items-center lg:ml-[calc(var(--u)*3)] lg:h-[calc(var(--u)*61)]">
-          <Image
-            src={partner.logo.src}
-            alt={partner.name}
-            width={partner.logo.width * 2}
-            height={partner.logo.height * 2}
+          <PartnerLogo
+            partner={partner}
             sizes="(width >= 64rem) 11vw, 30vw"
-            className="h-[calc(var(--lh)*0.38px)] w-auto sm:h-[calc(var(--lh)*0.5px)] lg:h-[calc(var(--u)*var(--lh)*var(--card-logo))]"
+            className="text-[length:calc(var(--lh)*0.38px)] sm:text-[length:calc(var(--lh)*0.5px)] lg:text-[length:calc(var(--u)*var(--lh)*var(--card-logo))]"
             style={{ "--lh": partner.logo.height, "--card-logo": CARD_LOGO } as CSSProperties}
           />
         </m.div>
         <m.p
           variants={pillIn}
-          className="mt-2 inline-flex h-7 origin-left items-center rounded-full bg-[#ec0a19] px-3 text-[0.8125rem] font-medium text-white lg:mt-[calc(var(--u)*11.5)] lg:h-[calc(var(--u)*29)] lg:px-[calc(var(--u)*13)] lg:text-[max(0.6875rem,calc(var(--u)*15.5))] lg:tracking-[-0.005em]"
+          className="mt-2 inline-flex h-7 origin-left items-center whitespace-nowrap rounded-full bg-[#ec0a19] px-3 text-[0.8125rem] font-medium text-white lg:mt-[calc(var(--u)*11.5)] lg:h-[calc(var(--u)*29)] lg:px-[calc(var(--u)*13)] lg:text-[max(0.6875rem,calc(var(--u)*15.5))] lg:tracking-[-0.005em]"
         >
           {item.tag}
         </m.p>

@@ -12,7 +12,7 @@ import {
   useTransform,
   type Variants,
 } from "framer-motion";
-import { ArrowRight, Handshake } from "lucide-react";
+import { ArrowRight, ChevronLeft, ChevronRight, Handshake } from "lucide-react";
 import { ChevronUnderline } from "@/components/hero/ChevronUnderline";
 import { REDUCED_MOTION, useMediaQuery } from "@/components/hero/HeroLife";
 import { Reveal, RevealScroll } from "@/components/ui/ScrollReveal";
@@ -20,6 +20,7 @@ import { partners } from "@/data/partners";
 import { copyItem, easeStrike, ruleDraw, ruleWipe } from "@/lib/animations";
 import { CollaborationCard } from "./CollaborationCard";
 import { LogoMarquee } from "./LogoMarquee";
+import { useRowScroll } from "./useRowScroll";
 import { GlassButton } from "@/components/ui/GlassButton";
 
 /*
@@ -67,17 +68,11 @@ const CUE = {
   band: 0.8,
 };
 
-/** The three cards (mockup px: one width, evenly spaced). */
-const CARD_SLOTS = [
-  "lg:left-[calc(var(--u)*46)]",
-  "lg:left-[calc(var(--u)*579.67)]",
-  "lg:left-[calc(var(--u)*1113.33)]",
-];
-
 export function PartnersSection() {
   const reduceMotion = useMediaQuery(REDUCED_MOTION);
   const wide = useMediaQuery("(min-width: 64rem)");
   const ref = useRef<HTMLElement>(null);
+  const { ref: rowRef, prev, next, step } = useRowScroll<HTMLUListElement>();
 
   const { scrollYProgress: t } = useScroll({ target: ref, offset: ["start end", "end end"] });
   // The photo slides in under its brushed edge; the red strokes in the corners come in from the sides.
@@ -193,7 +188,16 @@ export function PartnersSection() {
                 <h3 className="font-heading text-[1.625rem] font-extrabold italic leading-tight tracking-[-0.03em] text-[#111214] lg:absolute lg:left-[calc(var(--u)*58)] lg:top-[calc(var(--u)*481.2)] lg:text-[calc(var(--u)*35.2)] lg:leading-none lg:tracking-[-0.045em]">
                   <Line>{featured.heading}</Line>
                 </h3>
-                <m.div variants={copyItem} custom={-1} className="lg:absolute lg:right-[calc(var(--u)*53)] lg:top-[calc(var(--u)*486.7)]">
+                <m.div variants={copyItem} custom={-1} className="lg:absolute lg:right-[calc(var(--u)*53)] lg:top-[calc(var(--u)*478.45)] lg:flex lg:items-center">
+                  {/* Desktop: three cards are in view; the arrows bring on the rest. */}
+                  <div role="group" aria-label="Scroll the collaborations" className="mr-[calc(var(--u)*34)] hidden gap-[calc(var(--u)*12)] lg:flex">
+                    <ArrowButton label="Previous collaborations" disabled={!prev} onClick={() => step(-1)}>
+                      <ChevronLeft strokeWidth={2.2} className="size-[50%]" />
+                    </ArrowButton>
+                    <ArrowButton label="More collaborations" disabled={!next} onClick={() => step(1)}>
+                      <ChevronRight strokeWidth={2.2} className="size-[50%]" />
+                    </ArrowButton>
+                  </div>
                   <Link
                     href={featured.viewAll.href}
                     className="group/all inline-flex items-center gap-2 whitespace-nowrap rounded-md text-[0.9375rem] font-semibold text-[#ee0b19] transition-colors hover:text-[#b8000c] lg:gap-[calc(var(--u)*12)] lg:text-[max(0.75rem,calc(var(--u)*21.4))] lg:leading-none lg:tracking-[-0.015em]"
@@ -204,13 +208,18 @@ export function PartnersSection() {
                 </m.div>
               </Reveal>
 
-              <ul aria-label={featured.heading} className="mt-5 grid gap-4 lg:contents">
+              {/* Desktop: a row the width of the stage, the cards on the mockup's grid (46 in from
+                  the left, 516.67 wide, 16.67 apart), scrolled a card at a time. It reaches 26 above
+                  and below the cards, for their lift and shadow; its edges fade out, so a card going
+                  by never shows outside the mockup's margins. */}
+              <ul
+                ref={rowRef}
+                aria-label={featured.heading}
+                className="mt-5 grid gap-4 lg:absolute lg:inset-x-0 lg:top-[calc(var(--u)*511)] lg:mt-0 lg:flex lg:h-[calc(var(--u)*270)] lg:snap-x lg:snap-mandatory lg:gap-[calc(var(--u)*16.67)] lg:overflow-x-auto lg:overscroll-x-contain lg:py-[calc(var(--u)*26)] lg:pl-[calc(var(--u)*46)] lg:pr-[calc(var(--u)*42.67)] lg:scroll-pl-[calc(var(--u)*46)] lg:[mask-image:linear-gradient(90deg,transparent_calc(var(--u)*26),#000_calc(var(--u)*46),#000_calc(100%-var(--u)*42.67),transparent_calc(100%-var(--u)*26))] lg:[scrollbar-width:none]"
+              >
                 {collaborations.map((item, i) => (
-                  <li key={item.href} className="lg:contents">
-                    <Reveal
-                      at={CUE.cards[i]}
-                      className={`h-full lg:absolute lg:top-[calc(var(--u)*537)] lg:h-[calc(var(--u)*218)] lg:w-[calc(var(--u)*516.67)] ${CARD_SLOTS[i]}`}
-                    >
+                  <li key={item.href} className="lg:h-full lg:w-[calc(var(--u)*516.67)] lg:shrink-0 lg:snap-start">
+                    <Reveal at={CUE.cards[Math.min(i, CUE.cards.length - 1)]} className="h-full">
                       <CollaborationCard item={item} />
                     </Reveal>
                   </li>
@@ -258,6 +267,31 @@ export function PartnersSection() {
         </RevealScroll.Provider>
       </MotionConfig>
     </LazyMotion>
+  );
+}
+
+/** One of the row's arrows; at the row's end it fades and does nothing. */
+function ArrowButton({
+  label,
+  disabled,
+  onClick,
+  children,
+}: {
+  label: string;
+  disabled: boolean;
+  onClick: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      disabled={disabled}
+      onClick={onClick}
+      className="btn btn-icon size-[calc(var(--u)*40)] transition-opacity disabled:bg-[#141519] disabled:text-white disabled:opacity-25"
+    >
+      {children}
+    </button>
   );
 }
 
