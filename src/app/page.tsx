@@ -1,4 +1,5 @@
 import { HeroSection } from "@/components/hero/HeroSection";
+import { ImpactSection } from "@/components/impact/ImpactSection";
 import { FloatingContact } from "@/components/ui/FloatingContact";
 import { heroSlides } from "@/data/heroSlides";
 
@@ -6,7 +7,10 @@ export default function Home() {
   return (
     <>
       <main>
+        {/* The sections follow one another as the page scrolls, straight edge to straight edge;
+            what is in each comes in as it rises into view. */}
         <HeroSection slides={heroSlides} />
+        <ImpactSection />
       </main>
       <FloatingContact />
     </>
