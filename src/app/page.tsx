@@ -1,11 +1,14 @@
 import { HeroSection } from "@/components/hero/HeroSection";
+import { FloatingContact } from "@/components/ui/FloatingContact";
 import { heroSlides } from "@/data/heroSlides";
 
 export default function Home() {
   return (
-    <main>
-      <HeroSection slides={heroSlides} />
-      {/* TODO: homepage sections below the hero (mission, programme, impact, stories, get involved). */}
-    </main>
+    <>
+      <main>
+        <HeroSection slides={heroSlides} />
+      </main>
+      <FloatingContact />
+    </>
   );
 }
