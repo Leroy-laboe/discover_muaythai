@@ -2,6 +2,7 @@ import { HeroSection } from "@/components/hero/HeroSection";
 import { ImpactSection } from "@/components/impact/ImpactSection";
 import { FloatingContact } from "@/components/ui/FloatingContact";
 import { ProgrammesSection } from "@/components/programmes/ProgrammesSection";
+import { ReachSection } from "@/components/reach/ReachSection";
 import { StoriesSection } from "@/components/stories/StoriesSection";
 import { heroSlides } from "@/data/heroSlides";
 
@@ -15,6 +16,7 @@ export default function Home() {
         <ImpactSection />
         <StoriesSection />
         <ProgrammesSection />
+        <ReachSection />
       </main>
       <FloatingContact />
     </>
