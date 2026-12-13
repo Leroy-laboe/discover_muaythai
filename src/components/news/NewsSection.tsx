@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef } from "react";
 import Image from "next/image";
 import {
   LazyMotion,
@@ -14,21 +14,23 @@ import {
 import { ChevronUnderline } from "@/components/hero/ChevronUnderline";
 import { REDUCED_MOTION, useMediaQuery } from "@/components/hero/HeroLife";
 import { Reveal, RevealScroll } from "@/components/ui/ScrollReveal";
+import { GlassButton } from "@/components/ui/GlassButton";
 import { news } from "@/data/news";
 import { copyItem, easeStrike, ruleWipe } from "@/lib/animations";
-import { FeaturedStory } from "./FeaturedStory";
-import { StoryCard } from "./StoryCard";
-import { GlassButton } from "@/components/ui/GlassButton";
+import { NewsCarousel } from "./NewsCarousel";
+import { NewsSwipe } from "./NewsSwipe";
 
 /*
- * "News & Updates", from the client's mockup, drawn on the hero's grid
- * (1672×941): desktop sizes are `calc(var(--u)*N)`, N in mockup pixels, on a
- * stage of the mockup's size centred on the screen. The paper, its brushes
- * and the tree are cut from the mockup by scripts/extract-news-art.py; the
- * rest is live on top.
+ * "News & Updates", from the client's carousel mockup
+ * (assets/news/news-carousel-mockup.png, 1774×887). The heading keeps the
+ * hero's grid (1672×941: desktop sizes `calc(var(--u)*N)`, N in mockup px,
+ * like the other sections); the carousel is drawn in the carousel mockup's
+ * px, --k (0.94 of a stage px, so its arrows stay on screen at the mockup's
+ * proportions). The red strokes in the corners are cut from the mockup by
+ * scripts/extract-news-carousel-art.py; the rest is live.
  *
- * One story is featured, the other two are listed beside it; the dashes
- * feature another (no autoplay: it is news, to be read).
+ * Desktop: the 3D carousel (NewsCarousel). Phones and tablets: a row of cards
+ * that is swiped (NewsSwipe).
  */
 
 const settle = { duration: 0.9, ease: easeStrike };
@@ -41,44 +43,31 @@ const dividerIn: Variants = {
   enter: { scaleY: 0 },
   center: { scaleY: 1, transition: { ...settle, delay: 0.1 } },
 };
+const deckIn: Variants = {
+  enter: { opacity: 0, y: 60 },
+  center: { opacity: 1, y: 0, transition: { ...settle, duration: 1.2 } },
+};
 
 /** When each group comes in on desktop: `t` 1 = the section's foot has reached the foot of the screen (its top the top, if it is one screen tall). */
 const CUE = {
   headline: 0.36,
   intro: 0.44,
-  featured: 0.5,
-  side: [0.6, 0.67],
-  controls: 0.74,
+  deck: 0.5,
+  more: 0.66,
 };
-
-/** The two small cards: where they sit (mockup px: x, y, width, height). */
-const SLOTS = [
-  "lg:left-[calc(var(--u)*894)] lg:top-[calc(var(--u)*220)] lg:h-[calc(var(--u)*259)] lg:w-[calc(var(--u)*743)]",
-  "lg:left-[calc(var(--u)*894)] lg:top-[calc(var(--u)*506)] lg:h-[calc(var(--u)*249)] lg:w-[calc(var(--u)*743)]",
-];
 
 export function NewsSection() {
   const reduceMotion = useMediaQuery(REDUCED_MOTION);
   const wide = useMediaQuery("(min-width: 64rem)");
   const ref = useRef<HTMLElement>(null);
-  const [featured, setFeatured] = useState(0);
-  // Set once the visitor has featured another story (its copy comes in at once then).
-  const [changed, setChanged] = useState(false);
 
   const { scrollYProgress: t } = useScroll({ target: ref, offset: ["start end", "end end"] });
-  // The mountains rise into place; the brushes and the leaves come in from their corners.
+  // The red strokes come in from their corners.
   const still = reduceMotion ? 0 : 1;
-  const rise = useTransform(t, [0, 1], [`${5 * still}%`, "0%"]);
-  const brushTop = useTransform(t, [0.2, 0.85], [`${45 * still}%`, "0%"]);
+  const brushTop = useTransform(t, [0.2, 0.85], [`${40 * still}%`, "0%"]);
   const brushCorner = useTransform(t, [0.3, 0.95], [`${-60 * still}%`, "0%"]);
-  const leaves = useTransform(t, [0.2, 0.9], [`${-28 * still}%`, "0%"]);
 
   const { headline, backdrop, stories } = news;
-  const others = stories.filter((_, i) => i !== featured);
-  const feature = (i: number) => {
-    setChanged(true);
-    setFeatured(i);
-  };
 
   return (
     <LazyMotion features={domAnimation} strict>
@@ -89,45 +78,25 @@ export function NewsSection() {
             ref={ref}
             id="news"
             aria-labelledby="news-heading"
-            className="focus-ink relative isolate overflow-hidden bg-[#fefefe] font-section text-[#1d1e21] lg:stage-fill lg:min-h-[36rem]"
+            className="focus-ink relative isolate overflow-hidden bg-[radial-gradient(70%_62%_at_50%_58%,#ffffff_0%,#fffafa_48%,#fcf2f2_100%)] font-section text-[#1d1e21] lg:stage-fill lg:min-h-[36rem] lg:[--k:calc(var(--u)*0.94)]"
           >
-            {/* Desktop: the paper and its mountains, continued off both sides for wide screens (and down to the foot on tall ones). */}
-            <div aria-hidden className="pointer-events-none absolute bottom-0 left-1/2 hidden h-[calc(var(--u)*941)] w-[calc(var(--u)*2312)] -translate-x-1/2 lg:block">
-              <m.div className="absolute inset-0 will-change-transform" style={{ y: rise }}>
-                <Image src={backdrop.src} alt="" fill sizes="calc(100vw * 1.4)" quality={85} />
-              </m.div>
-            </div>
-            {/* Phones: just the mountains along the foot. */}
-            <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 aspect-[2312/941] w-full overflow-hidden lg:hidden">
-              <Image src={backdrop.src} alt="" fill sizes="300vw" className="scale-[3] object-cover object-[50%_100%] [transform-origin:50%_100%]" />
-            </div>
-
-            {/* The leaves in the top-right corner and the red strokes in the bottom-left, at the screen's corners. */}
+            {/* The red strokes, at the screen's top-right and bottom-left corners. */}
             <m.div
               aria-hidden
-              className="pointer-events-none absolute right-0 top-0 z-[1] aspect-[202/160] w-28 origin-top-right will-change-transform sm:w-36 lg:w-[calc(var(--u)*202)]"
-              style={{ x: leaves, y: leaves }}
+              className="pointer-events-none absolute right-0 top-0 z-[1] aspect-[444/128] w-52 will-change-transform sm:w-72 lg:w-[calc(var(--k)*444)]"
+              style={{ x: brushTop }}
             >
-              <Image src={backdrop.tree} alt="" fill sizes="(width >= 64rem) 13vw, 36vw" />
+              <Image src={backdrop.brushTopRight} alt="" fill sizes="(width >= 64rem) 27vw, 72vw" />
             </m.div>
             <m.div
               aria-hidden
-              className="pointer-events-none absolute bottom-0 left-0 z-[1] aspect-[300/121] w-44 will-change-transform lg:w-[calc(var(--u)*300)]"
+              className="pointer-events-none absolute bottom-0 left-0 z-[1] aspect-[340/152] w-44 will-change-transform lg:w-[calc(var(--k)*340)]"
               style={{ x: brushCorner }}
             >
-              <Image src={backdrop.brushCorner} alt="" fill sizes="(width >= 64rem) 19vw, 45vw" />
+              <Image src={backdrop.brushBottomLeft} alt="" fill sizes="(width >= 64rem) 20vw, 45vw" />
             </m.div>
 
-            <div className="relative z-[2] px-5 pb-36 pt-24 sm:px-8 sm:pt-28 lg:absolute lg:left-1/2 lg:top-1/2 lg:h-[calc(var(--u)*941)] lg:w-[calc(var(--u)*1672)] lg:-translate-x-1/2 lg:-translate-y-1/2 lg:p-0">
-              {/* The pale red strokes along the top. */}
-              <m.div
-                aria-hidden
-                className="pointer-events-none absolute left-[calc(var(--u)*880)] top-0 hidden aspect-[410/64] w-[calc(var(--u)*410)] will-change-transform lg:block"
-                style={{ x: brushTop }}
-              >
-                <Image src={backdrop.brushTop} alt="" fill sizes="25vw" />
-              </m.div>
-
+            <div className="relative z-[2] px-5 pb-16 pt-24 sm:px-8 sm:pt-28 lg:absolute lg:left-1/2 lg:top-1/2 lg:h-[calc(var(--u)*941)] lg:w-[calc(var(--u)*1672)] lg:-translate-x-1/2 lg:-translate-y-1/2 lg:p-0">
               <Reveal at={CUE.headline} className="lg:absolute lg:left-[calc(var(--u)*90)] lg:top-[calc(var(--u)*46)]">
                 <m.p
                   variants={copyItem}
@@ -160,49 +129,28 @@ export function NewsSection() {
                 </m.p>
               </Reveal>
 
-              {/* The featured story */}
-              <Reveal at={CUE.featured} className="mt-10 lg:absolute lg:left-[calc(var(--u)*58)] lg:top-[calc(var(--u)*213)] lg:mt-0 lg:h-[calc(var(--u)*606)] lg:w-[calc(var(--u)*808)]">
-                <FeaturedStory stories={stories} index={featured} changed={changed} />
-              </Reveal>
-
-              {/* The dashes: phones, right under the featured story. */}
-              <Reveal at={CUE.controls} className="mt-2 flex justify-center lg:absolute lg:left-[calc(var(--u)*749)] lg:top-[calc(var(--u)*851)] lg:mt-0">
-                <m.div variants={copyItem} custom={1} role="group" aria-label="Featured story" className="flex items-center gap-2.5 lg:gap-[calc(var(--u)*10)]">
-                  {stories.map((story, i) => {
-                    const on = i === featured;
-                    return (
-                      <button
-                        key={story.href}
-                        type="button"
-                        onClick={() => feature(i)}
-                        aria-label={`Feature “${story.title}”`}
-                        aria-current={on ? "true" : undefined}
-                        className="group/dash rounded-full py-3 lg:py-[calc(var(--u)*10)]"
-                      >
-                        <span
-                          className={`block h-1.5 rounded-full transition-[width,background-color] duration-500 ease-strike lg:h-[calc(var(--u)*11)] ${
-                            on ? "w-12 bg-[#e90008] lg:w-[calc(var(--u)*60)]" : "w-9 bg-[#d8d7d9] group-hover/dash:bg-[#b7b4b6] lg:w-[calc(var(--u)*50)]"
-                          }`}
-                        />
-                      </button>
-                    );
-                  })}
+              {/* Desktop: the carousel, its centre card's middle at stage y 412. */}
+              <Reveal
+                at={CUE.deck}
+                className="hidden lg:absolute lg:inset-x-0 lg:top-[calc(var(--u)*412-var(--k)*280)] lg:block lg:h-[calc(var(--k)*620)]"
+              >
+                <m.div variants={deckIn} className="h-full">
+                  <NewsCarousel stories={stories} />
                 </m.div>
               </Reveal>
 
-              {/* The other two */}
-              <ul aria-label="More news" className="mt-6 grid gap-4 lg:contents">
-                {others.map((story, slot) => (
-                  <li key={slot} className="lg:contents">
-                    <Reveal at={CUE.side[slot]} className={`h-full lg:absolute ${SLOTS[slot]}`}>
-                      <StoryCard story={story} />
-                    </Reveal>
-                  </li>
-                ))}
-              </ul>
+              {/* Phones and tablets: the swiped row. */}
+              <Reveal at={CUE.deck} className="mt-10 lg:hidden">
+                <m.div variants={deckIn}>
+                  <NewsSwipe stories={stories} />
+                </m.div>
+              </Reveal>
 
-              <Reveal at={CUE.controls} className="mt-10 flex justify-center lg:absolute lg:left-[calc(var(--u)*1300)] lg:top-[calc(var(--u)*822)] lg:mt-0">
-                <m.div variants={copyItem} custom={-1}>
+              <Reveal
+                at={CUE.more}
+                className="mt-8 flex justify-center lg:absolute lg:left-1/2 lg:top-[calc(var(--u)*412+var(--k)*341)] lg:mt-0 lg:-translate-x-1/2"
+              >
+                <m.div variants={copyItem} custom={1}>
                   <GlassButton label={news.viewAll.label} href={news.viewAll.href} surface="light" />
                 </m.div>
               </Reveal>
