@@ -9,7 +9,7 @@ import {
   useReducedMotion,
   useSpring,
 } from "framer-motion";
-import type { HeroSlide as HeroSlideData } from "@/types/hero";
+import { surfaceOf, type HeroSlide as HeroSlideData } from "@/types/hero";
 import { HERO_AUTOPLAY_MS } from "@/data/heroSlides";
 import { useCarousel } from "@/hooks/useCarousel";
 import {
@@ -23,9 +23,12 @@ import {
   slideVariants,
   slideVariantsReduced,
   ruleDraw,
+  ruleWipe,
   staticItem,
   brushPaint,
   artRise,
+  arcDraw,
+  arcFlare,
 } from "@/lib/animations";
 import { HeroNavigation } from "./HeroNavigation";
 import { MobileNavigation } from "./MobileNavigation";
@@ -50,12 +53,16 @@ const SWIPE_THRESHOLD = 60;
 export function HeroSection({ slides }: HeroSectionProps) {
   const reduceMotion = useReducedMotion();
   const sectionRef = useRef<HTMLElement>(null);
+  // On screen (scrolled mostly out of view, it pauses).
   const inView = useInView(sectionRef, { amount: 0.25 });
 
   // `null` = no explicit choice yet. Reduced-motion users never get autoplay by default.
   const [playChoice, setPlayChoice] = useState<boolean | null>(null);
   const playing = playChoice ?? !reduceMotion;
   const setPlaying = setPlayChoice;
+  // Set once the visitor changes slide by hand, which stops autoplay: the current
+  // progress bar is then shown full instead of stuck empty.
+  const [steered, setSteered] = useState(false);
   const [held, setHeld] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -64,6 +71,11 @@ export function HeroSection({ slides }: HeroSectionProps) {
   const [userPaused, setUserPaused] = useState(false);
   const frozen = userPaused || menuOpen || !inView;
   const still = Boolean(reduceMotion);
+
+  // A gallery slide (chapter 03) plays through its photos before the slideshow moves
+  // on. Reached by hand, with autoplay stopped, it plays through them once and stays.
+  const galleryRuns = (i: number) =>
+    steered && !playing && !userPaused && !still && Boolean(slides[i]?.gallery);
   // Ambient CSS effects (grain, breathing glow, textures) switch on once the page
   // has loaded. Set on the DOM directly so the switch doesn't re-render the hero
   // (the JSX value below never changes, so React leaves the attribute alone).
@@ -98,16 +110,35 @@ export function HeroSection({ slides }: HeroSectionProps) {
   const { index, direction, step, progress, goTo, next, prev } = useCarousel({
     count: slides.length,
     durationFor: (i) => slides[i]?.durationMs ?? HERO_AUTOPLAY_MS,
-    paused: !playing || held || menuOpen || !inView,
+    modeFor: (i) => {
+      if (menuOpen || !inView) return "paused";
+      if (playing) return held ? "paused" : "advance";
+      return galleryRuns(i) ? "once" : "paused";
+    },
   });
+  const galleryRunning = galleryRuns(index);
+  const progressFull = !playing && !galleryRunning && (steered || playChoice === null);
 
   /** Any deliberate interaction stops autoplay; the play button resumes it. */
   const interact = useCallback(
     (action: () => void) => {
       setPlaying(false);
+      setSteered(true);
       action();
     },
     [setPlaying],
+  );
+
+  const stopAutoplay = useCallback(() => setPlaying(false), [setPlaying]);
+
+  /** A gallery photo chosen by hand: it stays; pressing play goes on from it. */
+  const pickPhoto = useCallback(
+    (at: number) => {
+      setPlaying(false);
+      setSteered(false);
+      progress.set(at);
+    },
+    [setPlaying, progress],
   );
 
   const onKeyDown = (e: React.KeyboardEvent) => {
@@ -147,7 +178,9 @@ export function HeroSection({ slides }: HeroSectionProps) {
               brush: staticItem,
               item: staticItem,
               rule: staticItem,
+              wipe: staticItem,
             },
+            arcs: { draw: staticItem, flare: staticItem },
           }
         : {
             slide: slideVariants,
@@ -159,17 +192,29 @@ export function HeroSection({ slides }: HeroSectionProps) {
               brush: brushPaint,
               item: copyItem,
               rule: ruleDraw,
+              wipe: ruleWipe,
             },
+            arcs: { draw: arcDraw, flare: arcFlare },
           },
     [reduceMotion],
   );
 
   const slide = slides[index];
+  // The menu and controls turn dark over a paper chapter.
+  const surface = surfaceOf(slide.design);
 
   return (
     // Slim animation runtime: only the features the hero uses (no drag/layout).
     <LazyMotion features={domAnimation} strict>
       <HeroLifeContext.Provider value={life}>
+        {/* The top bar is fixed to the window for the whole page, so it sits outside the
+            hero's own stacking context (isolate), above every later section. */}
+        <HeroNavigation
+          surface={surface}
+          menuOpen={menuOpen}
+          onOpenMenu={() => setMenuOpen(true)}
+        />
+        <MobileNavigation open={menuOpen} onClose={closeMenu} />
         <section
           ref={sectionRef}
           aria-roledescription="carousel"
@@ -183,18 +228,12 @@ export function HeroSection({ slides }: HeroSectionProps) {
         >
           <h1 className="sr-only">Discover Muaythai — Birth of a Hero</h1>
 
-          <HeroNavigation
-            menuOpen={menuOpen}
-            onOpenMenu={() => setMenuOpen(true)}
-          />
-          <MobileNavigation open={menuOpen} onClose={closeMenu} />
-
           <div
             onPointerDown={onSwipeStart}
             onPointerUp={onSwipeEnd}
             onPointerCancel={() => (swipeStart.current = null)}
             style={{ touchAction: "pan-y" }}
-            aria-live={playing ? "off" : "polite"}
+            aria-live={playing || galleryRunning ? "off" : "polite"}
             className="grid"
           >
             {/* The next chapter wipes in over the current one (no dip to black). */}
@@ -209,6 +248,10 @@ export function HeroSection({ slides }: HeroSectionProps) {
                 slideVariants={step === 0 ? slideIntroVariants : variants.slide}
                 mediaVariants={variants.media}
                 contentVariants={variants.content}
+                arcVariants={variants.arcs}
+                progress={progress}
+                onInteract={stopAutoplay}
+                onPickPhoto={pickPhoto}
               />
             </AnimatePresence>
           </div>
@@ -223,16 +266,19 @@ export function HeroSection({ slides }: HeroSectionProps) {
 
           <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20">
             <HeroControls
+              surface={surface}
               slides={slides}
               index={index}
-              progress={progress}
               playing={playing}
+              progress={progress}
+              progressFull={progressFull}
               onPrev={() => interact(prev)}
               onNext={() => interact(next)}
               onSelect={(i) => interact(() => goTo(i))}
               onTogglePlay={() => {
                 setPlaying(!playing);
                 setUserPaused(playing);
+                setSteered(false);
               }}
               onHold={setHeld}
             />

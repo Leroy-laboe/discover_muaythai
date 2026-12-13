@@ -1,20 +1,65 @@
-import type { HeadlineArtwork, HeroSlide } from "@/types/hero";
-import generated from "./headlineArt.generated.json";
+import type { HeroImage, HeroSlide } from "@/types/hero";
 
-/**
- * Lettering artwork for chapters 02–04, rendered in the chapter-01 style by
- * `python scripts/render-headline-art.py` (it reads the headline copy below —
- * re-run it after changing a headline).
+/*
+ * Chapter 03's gallery: the client's three photos (assets/photos →
+ * scripts/prepare-photos.py). On desktop each fills the screen, sharp, behind
+ * the copy, as in chapter 01.
  */
-function generatedArt(id: keyof typeof generated): HeadlineArtwork {
-  const { width, height, layers } = generated[id];
-  return {
-    width,
-    height,
-    status: "generated",
-    layers: layers.map((layer) => ({ src: layer.src, reveal: layer.reveal === "paint" ? "paint" : "rise" })),
-  };
-}
+const LEARNING: HeroImage = {
+  // "learning.png": the size of the design mockup, and its whiteboard matches the
+  // mockup's, so it was probably made with the same image tool (the client's choice).
+  src: "/images/slide-03-learning.jpg",
+  expectedFile: "slide-03-learning.jpg",
+  alt: "Discover Muaythai Academy students planning a project together at a whiteboard",
+  width: 1671,
+  height: 941,
+  // The room continued to the left and top (scripts/extend-learning-photo.py: no one is
+  // copied), so wide windows show the whole photo, right of the copy.
+  desktop: {
+    src: "/images/slide-03-learning.wide.jpg",
+    width: 2571,
+    height: 1051,
+    left: 900,
+    top: 110,
+  },
+  status: "final",
+  frame: "full",
+  // Phones: the students' faces, clear of the logo.
+  focal: { mobile: "34% 50%", tablet: "58% 50%", desktop: "100% 0%" },
+  grade: "contrast(1.05) saturate(1.06) brightness(1.06)",
+  // Push in towards the whiteboard.
+  motion: { zoom: 1.06, pan: [-1, 0], origin: "70% 10%" },
+};
+
+const DEVELOPING: HeroImage = {
+  // "developing.jpeg" is only 810×1080: enlarged 3× by AI super-resolution
+  // (scripts/upscale-photo.py, no face restoration). A larger original would replace it.
+  src: "/images/slide-03-developing.jpg",
+  expectedFile: "slide-03-developing.jpg",
+  alt: "Discover Muaythai students and guests at an event, listening to a speaker beside a presentation screen",
+  width: 2430,
+  height: 3240,
+  status: "interim",
+  frame: "full",
+  // Portrait: the stage, the students in a row and the audience.
+  focal: { mobile: "50% 52%", desktop: "50% 55%" },
+  grade: "contrast(1.06) saturate(1.05) brightness(1.04)",
+  motion: { zoom: 1.06, pan: [-1, 0], origin: "40% 50%" },
+};
+
+const COLLABORATING: HeroImage = {
+  src: "/images/slide-03-collaborating.jpg",
+  expectedFile: "slide-03-collaborating.jpg",
+  alt: "A group of Discover Muaythai students in team shirts striking fighting poses on a seaside terrace",
+  width: 2048,
+  height: 1152,
+  status: "final",
+  frame: "full",
+  focal: { mobile: "50% 50%", desktop: "55% 50%" },
+  // Bright overcast sky: brought down a little to sit with the dark design.
+  grade: "contrast(1.06) saturate(1.05) brightness(0.92)",
+  motion: { zoom: 1.06, pan: [-1, 0], origin: "50% 55%" },
+};
 
 /**
  * The four chapters of the homepage hero.
@@ -27,178 +72,273 @@ function generatedArt(id: keyof typeof generated): HeadlineArtwork {
  */
 export const heroSlides: HeroSlide[] = [
   {
+    // Chapter 01 follows the client's second design mockup (the "neon" design):
+    // live-type headline, neon buttons, key facts and glowing arcs around the photo.
     id: "birth-of-a-hero",
     chapter: "Birth of a Hero",
     layout: "split-left",
+    design: "neon",
+    eyebrow: "Birth of a Hero",
     headline: [
-      { text: "Birth of a", tone: "light", size: "lead" },
-      { text: "Hero", tone: "accent", size: "display" },
+      { text: "More Than", tone: "light", size: "lead" },
+      { text: "a Fight.", tone: "accent", size: "display" },
     ],
-    headlineLabel: "Birth of a Hero",
-    // INTERIM: lettering lifted from the client's design mockup
-    // (scripts/extract-headline-artwork.py). Swap for the designer's original artwork.
-    headlineArt: {
-      layers: [
-        { src: "/images/headline-birth-of-a.png", reveal: "rise" },
-        { src: "/images/headline-hero.png", reveal: "paint" },
-      ],
-      width: 1084,
-      height: 668,
-      status: "interim",
-    },
-    subheadline: "Every champion starts somewhere.",
-    body: "Discover Muaythai empowers young people through Muaythai training, education and life skills development, helping them build discipline, confidence and a brighter future.",
+    headlineLabel: "More Than a Fight.",
+    subheadline: "Building stronger futures through Muay Thai, education and opportunity.",
     ctas: [
-      { label: "Discover our mission", href: "#our-mission", variant: "primary", icon: "arrow" }, // TODO(links): /our-mission
-      { label: "Watch our story", href: "#our-story", variant: "secondary", icon: "play" }, // TODO(links): story video
+      { label: "Discover Our Impact", href: "#our-impact", variant: "primary", icon: "arrow" }, // TODO(links): /impact
+      { label: "Watch Our Story", href: "#our-story", variant: "secondary", icon: "play" }, // TODO(links): story video
+    ],
+    // Figures from the client's design mockup. CONFIRM with the client before launch:
+    // only verified numbers may go live (see content rules above).
+    stats: [
+      { icon: "people", value: "140+", label: "Youth Empowered" },
+      { icon: "education", value: "60%+", label: "Further Education" },
+      { icon: "work", label: "Employment\n& Life Skills" },
     ],
     image: {
-      // INTERIM: extracted from the client's design mockup (see scripts/prepare-interim-hero-photo.py).
-      // The left 520px are a synthetic dark continuation of the gym background (no people).
-      // Replace with the original full-resolution photograph and update width/height/extendedLeft.
-      src: "/images/slide-01-birth-of-a-hero.interim.jpg",
+      // The client's chosen background ("Muay Thai Team Training Portrait", assets/photos →
+      // scripts/prepare-photos.py). AI-enhanced by the client: the faces differ slightly
+      // from the original group photo (slide-01-birth-of-a-hero.interim.jpg, kept).
+      // Desktop places the group as in the mockup: anchored bottom-right, clear of the copy.
+      // The desktop version continues the gym to the left and top (the room repeated larger
+      // around its vanishing point, scripts/extend-photo.py: no one is copied), so the photo
+      // fills the screen behind the copy, as in the mockup.
+      src: "/images/slide-01-birth-of-a-hero.jpg",
       expectedFile: "slide-01-birth-of-a-hero.jpg",
       alt: "Discover Muaythai students in fighting stance with their coaches at the training gym",
-      width: 1592,
-      height: 841,
-      extendedLeft: 520,
-      status: "interim",
+      width: 1672,
+      height: 941,
+      extendedLeft: 500,
+      desktop: {
+        src: "/images/slide-01-birth-of-a-hero.desktop.jpg",
+        width: 2632,
+        height: 1261,
+        left: 960,
+        top: 320,
+      },
+      status: "final",
       frame: "natural",
-      // Phones centre the group; tablets anchor right (the extension stays mostly off-screen).
-      focal: { mobile: "88% 30%", tablet: "100% 30%", desktop: "100% 40%" },
-      grade: "contrast(1.06) saturate(1.04) brightness(0.97)",
+      // Phones and tablets centre the group in the photo band.
+      focal: { mobile: "64% 45%", tablet: "64% 45%", desktop: "50% 50%" },
+      // Lifted to the mockup's brightness on the group.
+      grade: "contrast(1.05) saturate(1.06) brightness(1.08)",
       // Push in towards the group, drifting gently left.
-      motion: { zoom: 1.08, pan: [-1, 0], origin: "62% 45%" },
+      motion: { zoom: 1.06, pan: [-1, 0], origin: "64% 50%" },
     },
+    // The neon mockup has a clean dark copy side: no red brush texture or red glow.
+    // The gym carries on, sharp, behind the copy under a shade; the group stays lit.
     overlay: {
       copyShade: 1,
-      topShade: 1,
-      bottomShade: 0.85,
-      texture: { side: "left", opacity: 0.9 },
-      glow: { x: "0%", y: "100%", size: "36vmax", opacity: 0.7 },
+      // % of the screen width from the left (the photo fills the screen on desktop).
+      screenShade: [
+        [0, 0.82],
+        [18, 0.74],
+        [30, 0.58],
+        [38, 0.36],
+        [44, 0.14],
+        [50, 0],
+      ],
+      topShade: 0.9,
+      bottomShade: 0.7,
+      texture: null,
+      glow: null,
+      grain: true,
+      // Traced from the mockup and mapped into this photo's pixels: one arc over the group's
+      // heads, starting behind the headline; one sweeping up to the right edge.
+      arcs: [
+        { from: [226, 120], c1: [426, -76], c2: [676, -83], to: [969, -99], hot: 0.29, fade: "both" },
+        { from: [874, 922], c1: [1232, 871], c2: [1398, 804], to: [1705, 524], hot: 0.69, fade: "start" },
+      ],
+    },
+  },
+  {
+    // Chapter 02 follows the client's third design mockup (the "paper" design):
+    // the copy on white paper torn along a dry-brush edge, the photo beside it.
+    id: "mobile-muay-thai",
+    chapter: "Mobile Muay Thai",
+    layout: "split-left",
+    design: "paper",
+    eyebrow: "Mobile Muay Thai",
+    headline: [
+      { text: "Training That", tone: "light", size: "lead" },
+      { text: "Comes to You.", tone: "accent", size: "display" },
+    ],
+    headlineLabel: "Training That Comes to You.",
+    // "\n": the mockup's line breaks on desktop (phones wrap freely).
+    subheadline:
+      "Bringing professional Muay Thai training,\ndiscipline and personal development\ndirectly to schools, workplaces and communities.",
+    ctas: [
+      { label: "Book a Training Programme", href: "#book", variant: "primary", icon: "calendar" }, // TODO(links): booking page or form
+      { label: "Watch in Action", href: "#watch", variant: "secondary", icon: "play" }, // TODO(links): video
+    ],
+    // Who the programme visits, from the client's design mockup. CONFIRM with the client.
+    stats: [
+      { icon: "school", label: "Schools &\nYouth Groups" },
+      { icon: "work", label: "Corporate &\nWorkplaces" },
+      { icon: "people", label: "Communities &\nPrivate Groups" },
+    ],
+    image: {
+      // The client's choice for this chapter (assets/photos/slide 2 picture.jpeg). The
+      // original is only 720×1080 and looked soft at desktop size, so it is enlarged 3× by
+      // AI super-resolution (scripts/upscale-photo.py → prepare-photos.py): same people
+      // and moment, crisp edges; no face restoration. A larger original would replace it.
+      src: "/images/slide-02-mobile-muay-thai.jpg",
+      expectedFile: "slide-02-mobile-muay-thai.jpg",
+      alt: "A young Discover Muaythai student in a FIGHTER shirt kicks the pads held by a smiling coach",
+      width: 2160,
+      height: 3240,
+      status: "interim",
+      frame: "beside",
+      // Phones/tablets: the student's head clear of the logo, the coach's face beside it.
+      // Desktop: as in the mockup, the student's head near the top.
+      focal: { mobile: "50% 4%", tablet: "50% 8%", desktop: "50% 15%" },
+      // The mockup's punch: deeper darks and richer colour. No brightness lift (it washed
+      // the white wall and skin out and made the photo look soft).
+      grade: "contrast(1.2) saturate(1.2)",
+      // Push in towards the kick, drifting gently left.
+      motion: { zoom: 1.06, pan: [-1, 0], origin: "45% 40%" },
+    },
+    // The paper design: no glow, arcs or red grunge; the photo's top is shaded for the menu.
+    overlay: {
+      copyShade: 0,
+      topShade: 0.9,
+      bottomShade: 0,
+      texture: null,
+      glow: null,
       grain: true,
     },
   },
   {
+    // Chapter 03 follows the client's fourth design mockup: the neon design with a
+    // three-line headline, pillars and a gallery panel that plays through three photos.
+    // The mockup's photo sits in a dark frame; the client found that too dark and asked
+    // for chapter 01's treatment: the photo fills the screen, lit, behind the copy.
     id: "beyond-the-ring",
     chapter: "Beyond the Ring",
     layout: "split-left",
+    design: "neon",
+    eyebrow: "Sports Entrepreneurship",
     headline: [
-      { text: "More than", tone: "light", size: "lead" },
-      { text: "a fight.", tone: "accent", size: "display" },
+      { text: "Beyond the Ring.", tone: "light", size: "lead" },
+      { text: "Building Skills.", tone: "accent", size: "display" },
+      { text: "Shaping Futures.", tone: "accent", size: "display" },
     ],
-    headlineLabel: "More than a fight.",
-    headlineArt: generatedArt("beyond-the-ring"),
-    subheadline: "Building discipline, confidence and character that last a lifetime.",
+    headlineLabel: "Beyond the Ring. Building Skills. Shaping Futures.",
+    // "\n": the mockup's line breaks on desktop (phones wrap freely).
+    subheadline:
+      "Developing the mindset, confidence and\npractical skills young people need to succeed\nbeyond the ring.",
+    // From the client's design mockup (the earlier chapter-02 copy listed teamwork,
+    // leadership and life skills). CONFIRM "Entrepreneurship" with the client.
     pillars: [
-      "Muaythai training",
-      "Education and English classes",
-      "Personal development",
-      "Teamwork and leadership",
-      "Life skills",
+      { icon: "leadership", label: "Leadership" },
+      { icon: "teamwork", label: "Teamwork" },
+      { icon: "idea", label: "Entrepreneurship" },
+      { icon: "growth", label: "Life Skills" },
     ],
-    ctas: [{ label: "Explore the programme", href: "#programme", variant: "primary", icon: "arrow" }], // TODO(links): /programme
-    image: {
-      // Client photo (assets/photos/classroom.jfif → scripts/prepare-photos.py).
-      src: "/images/slide-02-beyond-the-ring.jpg",
-      expectedFile: "slide-02-beyond-the-ring.jpg",
-      alt: "A Discover Muaythai session: a mentor talks with students in team shirts around a table",
-      width: 1440,
-      height: 810,
-      status: "final",
-      frame: "full",
-      focal: { mobile: "50% 40%", desktop: "0% 45%" },
-      grade: "contrast(1.08) saturate(0.95) brightness(0.84)",
-      // Push in towards the mentor, drifting away from the copy.
-      motion: { zoom: 1.12, pan: [1.5, -0.5], origin: "45% 40%" },
-    },
+    ctas: [
+      { label: "Explore Our Programmes", href: "#programmes", variant: "primary", icon: "arrow" }, // TODO(links): /programmes
+      { label: "See the Experience", href: "#experience", variant: "secondary", icon: "play" }, // TODO(links): video
+    ],
+    image: LEARNING,
+    gallery: [
+      { label: "Learning", image: LEARNING },
+      { label: "Developing", image: DEVELOPING },
+      { label: "Collaborating", image: COLLABORATING },
+    ],
     overlay: {
       copyShade: 1,
-      topShade: 0.85,
-      bottomShade: 0.8,
+      // As chapter 01, but measured from the copy (its widest line ends at mockup
+      // x = 681): the students' white shirts are behind it, their faces beside it.
+      screenShadeBy: "copy",
+      screenShade: [
+        [0, 0.72],
+        [360, 0.7],
+        [560, 0.64],
+        [690, 0.54],
+        [780, 0.2],
+        [865, 0],
+      ],
+      topShade: 0.9,
+      bottomShade: 0.35,
       texture: null,
-      glow: { x: "0%", y: "100%", size: "36vmax", opacity: 0.45 },
+      glow: null,
       grain: true,
+      // No arcs: the client had the mockup's glowing lines removed.
     },
+    // 3 seconds for each of the three photos.
+    durationMs: 9000,
   },
   {
-    id: "real-impact",
-    chapter: "Real Impact",
-    layout: "split-right",
-    headline: [
-      { text: "Every hero", tone: "light", size: "lead" },
-      { text: "has a story.", tone: "accent", size: "display" },
-    ],
-    headlineLabel: "Every hero has a story.",
-    headlineArt: generatedArt("real-impact"),
-    subheadline: "Behind every achievement is a journey of courage, growth and determination.",
-    ctas: [{ label: "Read their stories", href: "#stories", variant: "primary", icon: "arrow" }], // TODO(links): /stories
-    image: {
-      // Client photo, branded banner cropped off the bottom (scripts/prepare-photos.py).
-      src: "/images/slide-03-real-impact.jpg",
-      expectedFile: "slide-03-real-impact.jpg",
-      alt: "Discover Muaythai “Birth of a Hero” achievement awards and trophies lined up on a table",
-      width: 1080,
-      height: 1195,
-      status: "final",
-      frame: "full",
-      focal: { mobile: "50% 38%", desktop: "50% 46%" },
-      grade: "contrast(1.05) saturate(1.02) brightness(0.92)",
-      // Push in towards the front award.
-      motion: { zoom: 1.1, pan: [-1, -1], origin: "35% 55%" },
-    },
-    overlay: {
-      copyShade: 0.95,
-      topShade: 0.7,
-      bottomShade: 1,
-      texture: null,
-      glow: { x: "100%", y: "100%", size: "36vmax", opacity: 0.45 },
-      grain: true,
-    },
-  },
-  {
-    id: "be-part-of-their-story",
-    chapter: "Get Involved",
+    // Chapter 04 follows the client's fifth design mockup: the neon design over a video.
+    // As in chapters 01 and 03, the picture fills the screen, lit, behind the copy (the
+    // mockup fades it to near-black there).
+    id: "csr-partnerships",
+    chapter: "CSR Partnerships",
     layout: "split-left",
+    design: "neon",
+    eyebrow: "CSR Partnerships",
     headline: [
-      { text: "The next hero", tone: "light", size: "lead" },
-      { text: "could be you.", tone: "accent", size: "display" },
+      { text: "Together, We Create", tone: "light", size: "lead" },
+      { text: "Lasting Impact.", tone: "accent", size: "display" },
     ],
-    headlineLabel: "The next hero could be you.",
-    headlineArt: generatedArt("be-part-of-their-story"),
-    subheadline: "Your support can help change a young person's future.",
-    body: "Together, we can create opportunities, build confidence and transform lives.",
+    headlineLabel: "Together, We Create Lasting Impact.",
+    // "\n": the mockup's line breaks on desktop (phones wrap freely).
+    subheadline:
+      "We work with organisations to deliver\nmeaningful programmes that empower\nyoung people and strengthen communities.",
+    stats: [
+      { icon: "partnership", label: "Corporate\nPartnerships" },
+      { icon: "people", label: "Youth\nEmpowerment" },
+      { icon: "community", label: "Community\nImpact" },
+    ],
     ctas: [
-      { label: "Support our cause", href: "#support", variant: "primary", icon: "arrow" }, // TODO(links): /support
-      { label: "Partner with us", href: "#partner", variant: "secondary" }, // TODO(links): /partner
+      { label: "Partner With Us", href: "#partner", variant: "primary", icon: "arrow" }, // TODO(links): /partner
+      { label: "Watch in Action", href: "#watch", variant: "secondary", icon: "play", action: "watch" },
     ],
     image: {
-      // The client's choice for this chapter (assets/photos/beach jogging.jpg →
-      // scripts/prepare-photos.py). Only 720px wide: a larger original would look sharper.
-      src: "/images/slide-04-be-part-of-the-story.jpg",
-      expectedFile: "slide-04-be-part-of-the-story.jpg",
-      alt: "Discover Muaythai trainees on a group run along the beach",
-      width: 720,
-      height: 543,
+      // The client's choice (assets/videos/slide 4.mp4 → scripts/prepare-video.py). It looks
+      // like stock footage, not the academy's own: an exception to the content rules above.
+      src: "/images/slide-04-csr-partnerships.jpg",
+      expectedFile: "slide-04-csr-partnerships.jpg",
+      alt: "A presenter speaks to a seated audience in a conference room, beside a screen of charts",
+      width: 1920,
+      height: 1080,
       status: "interim",
+      video: {
+        src: "/videos/slide-04-csr-partnerships.mp4",
+        mobileSrc: "/videos/slide-04-csr-partnerships.mobile.mp4",
+        // The presenters stay right of the copy for the whole shot (the camera moves).
+        zoom: 1.15,
+        origin: "4% 96%",
+      },
       frame: "full",
-      // Runners stay right of the copy; the sky carries the headline.
-      focal: { mobile: "72% 50%", desktop: "50% 58%" },
-      // Daylight beach: pulled down slightly to sit with the darker chapters.
-      grade: "contrast(1.08) saturate(0.92) brightness(0.86)",
-      // Drift left with the runners, so the line seems to move forward.
-      motion: { zoom: 1.1, pan: [-2.5, 0], origin: "60% 55%" },
+      focal: { mobile: "44% 50%", desktop: "60% 30%" },
+      grade: "contrast(1.04) saturate(1.1) brightness(1.06)",
     },
+    // Clear and clean, at the client's request: no arcs, grain or dust, and the room
+    // bright; only the copy's side is shaded, enough to read it.
     overlay: {
-      copyShade: 0.9,
-      topShade: 0.8,
-      bottomShade: 0.9,
+      copyShade: 1,
+      // From the copy, as chapter 03 (the headline ends at mockup x = 750).
+      screenShadeBy: "copy",
+      screenShade: [
+        [0, 0.76],
+        [400, 0.7],
+        [620, 0.54],
+        [760, 0.28],
+        [880, 0.08],
+        [960, 0],
+      ],
+      topShade: 0.7,
+      bottomShade: 0.2,
       texture: null,
-      glow: { x: "0%", y: "100%", size: "36vmax", opacity: 0.45 },
-      grain: true,
+      glow: null,
+      grain: false,
     },
+    // A little longer than the others, so the video is seen (it lasts 16.6 s).
+    durationMs: 6000,
   },
 ];
 
 /** Default time each chapter stays on screen during autoplay. */
-export const HERO_AUTOPLAY_MS = 6000;
+export const HERO_AUTOPLAY_MS = 4000;

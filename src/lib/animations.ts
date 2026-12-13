@@ -16,7 +16,7 @@ export type Direction = 1 | -1;
  * forward-leaning edge (the brand's italic angle) while a red strike rides the
  * edge. The outgoing chapter stays fully lit underneath — never a dip to black.
  */
-export const WIPE_DURATION = 1;
+export const WIPE_DURATION = 0.75;
 /** Quick through the middle, soft landing. */
 export const easeWipe = [0.76, 0, 0.16, 1] as const;
 /** Half the edge's lean, in % of the width (top is LEAN right of centre, bottom LEAN left). */
@@ -90,7 +90,7 @@ export const mediaVariantsReduced: Variants = {
 export const copyContainer: Variants = {
   enter: {},
   // Starts as the wipe crosses the screen.
-  center: { transition: { staggerChildren: 0.07, delayChildren: 0.34 } },
+  center: { transition: { staggerChildren: 0.07, delayChildren: 0.24 } },
   // No fade: the outgoing copy is simply wiped over with its photo.
   exit: {},
 };
@@ -137,6 +137,37 @@ export const copyItem: Variants = {
 export const ruleDraw: Variants = {
   enter: { scaleX: 0 },
   center: { scaleX: 1, transition: { duration: 0.9, ease: easeStrike, delay: 0.15 } },
+  exit: {},
+};
+
+/** The eyebrow's chevron underline is uncovered from the left (scaling it would squash the chevrons). */
+export const ruleWipe: Variants = {
+  enter: { clipPath: "inset(0% 100% 0% 0%)" },
+  center: {
+    clipPath: "inset(0% 0% 0% 0%)",
+    transition: { duration: 0.9, ease: easeStrike, delay: 0.15 },
+  },
+  exit: {},
+};
+
+/** Neon arcs (chapter 01) are drawn along their path once the photo has settled. */
+export const arcDraw: Variants = {
+  enter: { pathLength: 0, opacity: 0 },
+  center: {
+    pathLength: 1,
+    opacity: 1,
+    transition: {
+      pathLength: { duration: 1.6, ease: easeStrike, delay: 0.5 },
+      opacity: { duration: 0.25, delay: 0.5 },
+    },
+  },
+  exit: {},
+};
+
+/** The arcs' white-hot highlight lights up once the arc has been drawn. */
+export const arcFlare: Variants = {
+  enter: { opacity: 0 },
+  center: { opacity: 1, transition: { duration: 0.8, ease: easeSoft, delay: 1.3 } },
   exit: {},
 };
 

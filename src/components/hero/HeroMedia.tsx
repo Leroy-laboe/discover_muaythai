@@ -1,19 +1,21 @@
 "use client";
 
 import { useRef } from "react";
-import Image from "next/image";
-import { m, useTransform, type Variants } from "framer-motion";
+import { AnimatePresence, m, useTransform, type Variants } from "framer-motion";
 import { ImageIcon } from "lucide-react";
 import type { HeroImage, HeroLayout, HeroOverlay } from "@/types/hero";
-import type { Direction } from "@/lib/animations";
+import { easeSoft, type Direction } from "@/lib/animations";
 import {
   copySide,
+  desktopOrigin,
   frameOf,
+  frameVars,
   type CopySide,
   type HeroFrame,
 } from "@/lib/heroFrame";
-import { PHOTO_QUALITY, photoSizes } from "@/lib/heroImageSizes";
 import { KEN_BURNS_REST, useHeroLife, useKenBurns } from "./HeroLife";
+import { HeroPhoto } from "./HeroPhoto";
+import { LivingVideo } from "./HeroVideo";
 
 interface HeroMediaProps {
   image: HeroImage;
@@ -23,10 +25,17 @@ interface HeroMediaProps {
   direction: Direction;
   /** First slide: preload as the LCP image. */
   preload: boolean;
+  /** Gallery (chapter 03): the photos to switch between; `active` is shown instead of `image`. */
+  photos?: HeroImage[];
+  active?: number;
+  /** The player of a slide with a video (HeroImage.video), for "Watch in Action". */
+  videoRef?: React.RefObject<HTMLVideoElement | null>;
+  /** Laid over the photo band on phones/tablets (the gallery's thumbnails). */
+  children?: React.ReactNode;
 }
 
 const INK = "8 9 11";
-const shade = (alpha: number) =>
+export const shade = (alpha: number) =>
   `rgb(${INK} / ${Math.max(0, Math.min(1, alpha))})`;
 
 /** Phones/tablets: a photo band above the copy. Desktop: see HeroImage.frame. */
@@ -53,51 +62,63 @@ export function HeroMedia({
   variants,
   direction,
   preload,
+  photos,
+  active = 0,
+  videoRef,
+  children,
 }: HeroMediaProps) {
   const frame = frameOf(image);
   const copy = copySide(layout);
-  // --ar: aspect of the real photo (drives the natural frame's size; --safe lives in globals.css).
-  // --ar-full: including any synthetic background extension on the left.
-  const extended = image.extendedLeft ?? 0;
-  const style = {
-    "--ar": (image.width - extended) / image.height,
-    "--ar-full": image.width / image.height,
-  } as React.CSSProperties;
 
   return (
-    <div
-      className={`${frameClasses(frame, copy)} overflow-hidden`}
-      style={style}
-    >
-      <m.div
-        variants={variants}
-        custom={direction}
-        className="absolute inset-0 will-change-transform"
+    <>
+      <div
+        className={`${frameClasses(frame, copy)} overflow-hidden`}
+        style={frameVars(image)}
       >
-        {image.src ? (
-          <LivingPhoto image={image} src={image.src} preload={preload} />
-        ) : (
-          <PhotoPlaceholder image={image} copy={copy} />
-        )}
-      </m.div>
+        <m.div
+          variants={variants}
+          custom={direction}
+          className="absolute inset-0 will-change-transform"
+        >
+          {photos ? (
+            <GalleryPhoto photos={photos} active={active} copy={copy} />
+          ) : image.src && image.video && videoRef ? (
+            <LivingVideo image={image} video={image.video} src={image.src} videoRef={videoRef} />
+          ) : image.src ? (
+            <LivingPhoto image={image} src={image.src} preload={preload} />
+          ) : (
+            <PhotoPlaceholder image={image} copy={copy} />
+          )}
+        </m.div>
 
-      {/* Phones/tablets: the band dissolves into the copy beneath. */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 lg:hidden"
-        style={{
-          background: [
-            `linear-gradient(180deg, ${shade(overlay.topShade)} 0%, ${shade(overlay.topShade * 0.55)} 9%, ${shade(overlay.topShade * 0.15)} 20%, ${shade(0)} 30%)`,
-            `linear-gradient(0deg, ${shade(1)} 0%, ${shade(0.85)} 14%, ${shade(0.35)} 34%, ${shade(0)} 52%)`,
-          ].join(","),
-        }}
-      />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 hidden lg:block"
-        style={{ background: desktopShade(frame, copy, overlay) }}
-      />
-    </div>
+        {/* Phones/tablets: the band dissolves into the copy beneath. */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 lg:hidden"
+          style={{
+            background: [
+              `linear-gradient(180deg, ${shade(overlay.topShade)} 0%, ${shade(overlay.topShade * 0.55)} 9%, ${shade(overlay.topShade * 0.15)} 20%, ${shade(0)} 30%)`,
+              `linear-gradient(0deg, ${shade(1)} 0%, ${shade(0.85)} 14%, ${shade(0.35)} 34%, ${shade(0)} 52%)`,
+            ].join(","),
+          }}
+        />
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 hidden lg:block"
+          style={{ background: desktopShade(frame, copy, overlay) }}
+        />
+
+        {children}
+      </div>
+      {overlay.screenShade ? (
+        <div
+          aria-hidden
+          className="hero-stage pointer-events-none absolute inset-0 z-[1] hidden lg:block"
+          style={{ background: screenShade(copy, overlay, overlay.screenShade) }}
+        />
+      ) : null}
+    </>
   );
 }
 
@@ -106,7 +127,7 @@ export function HeroMedia({
  * inside a parallax layer that drifts against the pointer. At rest the photo
  * sits at 1.03x so neither movement can reveal the frame's edge.
  */
-function LivingPhoto({
+export function LivingPhoto({
   image,
   src,
   preload,
@@ -127,16 +148,20 @@ function LivingPhoto({
     <m.div className="absolute inset-0" style={{ x, y }}>
       <div
         ref={camera}
-        className="absolute inset-0"
-        style={{ transform: KEN_BURNS_REST, transformOrigin: origin }}
+        className="absolute inset-0 [transform-origin:var(--origin-m)] lg:[transform-origin:var(--origin-d)]"
+        style={
+          {
+            transform: KEN_BURNS_REST,
+            "--origin-m": origin,
+            "--origin-d": desktopOrigin(image, origin),
+          } as React.CSSProperties
+        }
       >
-        <Image
+        <HeroPhoto
+          image={image}
           src={src}
           alt={image.alt}
-          fill
-          preload={preload}
-          quality={PHOTO_QUALITY}
-          sizes={photoSizes(image)}
+          priority={preload}
           className="object-cover [object-position:var(--focal-m)] sm:[object-position:var(--focal-t)] lg:[object-position:var(--focal-d)]"
           style={
             {
@@ -161,6 +186,65 @@ function LivingPhoto({
   );
 }
 
+/**
+ * Gallery (chapter 03): the chosen photo, cross-fading over the one before it.
+ * The others load quietly alongside, so choosing one shows it at once (same
+ * src / sizes as on screen, so the browser fetches the file it will show).
+ */
+function GalleryPhoto({
+  photos,
+  active,
+  copy,
+}: {
+  photos: HeroImage[];
+  active: number;
+  copy: CopySide;
+}) {
+  const photo = photos[active] ?? photos[0];
+  return (
+    <>
+      <div aria-hidden className="pointer-events-none absolute left-0 top-0 size-px overflow-hidden opacity-0">
+        {photos.map((p) =>
+          p !== photo && p.src ? <HeroPhoto key={p.src} image={p} src={p.src} alt="" eager /> : null,
+        )}
+      </div>
+      <AnimatePresence initial={false}>
+        <m.div
+          key={active}
+          className="absolute inset-0"
+          initial={{ opacity: 0, zIndex: 1 }}
+          animate={{ opacity: 1, zIndex: 1, transition: { duration: 0.9, ease: easeSoft } }}
+          // The outgoing photo stays under the incoming one until it is in.
+          exit={{ opacity: 0, zIndex: 0, transition: { delay: 0.9, duration: 0 } }}
+        >
+          {photo.src ? (
+            <LivingPhoto image={photo} src={photo.src} preload={false} />
+          ) : (
+            <PhotoPlaceholder image={photo} copy={copy} />
+          )}
+        </m.div>
+      </AnimatePresence>
+    </>
+  );
+}
+
+/** Desktop: HeroOverlay.screenShade, plus a fade behind the navigation. */
+function screenShade(
+  copy: CopySide,
+  o: HeroOverlay,
+  stops: [number, number][],
+): string {
+  const toward = copy === "right" ? "270deg" : "90deg";
+  const place = (at: number) =>
+    // (Small laptops: the copy stops shrinking with --u at about 0.76px.)
+    o.screenShadeBy === "copy" ? `calc(var(--stage-x) + max(var(--u), 0.76px) * ${at})` : `${at}%`;
+  return [
+    `linear-gradient(${toward}, ${stops.map(([at, a]) => `${shade(a * o.copyShade)} ${place(at)}`).join(", ")})`,
+    // The photo reaches the top edge: keep the ceiling lights from glaring behind the menu.
+    `linear-gradient(180deg, ${shade(o.topShade * 0.95)} 0%, ${shade(o.topShade * 0.6)} 7%, ${shade(0)} 20%)`,
+  ].join(",");
+}
+
 /** Shaped ink overlays for desktop. Strengths come from slide config. */
 function desktopShade(
   frame: HeroFrame,
@@ -175,18 +259,27 @@ function desktopShade(
     // copy while the people stay fully lit.
     const toward = copy === "right" ? "270deg" : "90deg";
     return [
-      `linear-gradient(${toward}, ${shade(o.copyShade * 0.55)} 0%, ${shade(o.copyShade * 0.2)} 6%, ${shade(0)} 13%)`,
+      o.copyShadeStops
+        ? `linear-gradient(${toward}, ${o.copyShadeStops.map(([at, a]) => `${shade(a * o.copyShade)} ${at}%`).join(", ")})`
+        : `linear-gradient(${toward}, ${shade(o.copyShade * 0.55)} 0%, ${shade(o.copyShade * 0.2)} 6%, ${shade(0)} 13%)`,
       top(0.5, 20),
       `linear-gradient(0deg, ${shade(o.bottomShade)} 0%, ${shade(o.bottomShade * 0.45)} 10%, ${shade(0)} 24%)`,
     ].join(",");
   }
 
+  // Full-bleed under a screenShade: that does the copy side and the navigation;
+  // only the bottom edge is settled here, and the rest of the photo stays fully lit.
+  if (o.screenShade)
+    return `linear-gradient(0deg, ${shade(o.bottomShade)} 0%, ${shade(o.bottomShade * 0.45)} 8%, ${shade(0)} 20%)`;
+
   // Full-bleed: one image under the copy. A long, translucent gradient from the
   // copy side over a light overall dim keeps the text readable while the photo
   // carries on behind it.
   const k = o.copyShade;
-  const side =
-    copy === "center"
+  const toward = copy === "right" ? "270deg" : "90deg";
+  const side = o.copyShadeStops && copy !== "center"
+    ? `linear-gradient(${toward}, ${o.copyShadeStops.map(([at, a]) => `${shade(a * k)} ${at}%`).join(", ")})`
+    : copy === "center"
       ? `radial-gradient(70% 65% at 50% 55%, ${shade(0.62 * k)} 0%, ${shade(0.3 * k)} 60%, ${shade(0)} 100%)`
       : `linear-gradient(${copy === "right" ? "270deg" : "90deg"}, ${shade(0.86 * k)} 0%, ${shade(0.74 * k)} 22%, ${shade(0.46 * k)} 42%, ${shade(0.18 * k)} 58%, ${shade(0)} 75%)`;
   return [
@@ -202,7 +295,7 @@ function desktopShade(
  * it can never be mistaken for final content — and never filled with stock or
  * AI-generated people.
  */
-function PhotoPlaceholder({
+export function PhotoPlaceholder({
   image,
   copy,
 }: {

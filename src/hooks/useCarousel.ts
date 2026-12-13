@@ -4,12 +4,18 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useAnimationFrame, useMotionValue, type MotionValue } from "framer-motion";
 import type { Direction } from "@/lib/animations";
 
+/**
+ * What the timer does on a slide: runs and moves on to the next slide, runs once
+ * and stays there (a gallery playing on a slide the visitor chose), or is frozen
+ * (user paused, hover hold, menu open...).
+ */
+export type TimerMode = "advance" | "once" | "paused";
+
 interface UseCarouselOptions {
   count: number;
   /** Duration per slide (ms). Can vary per index. */
   durationFor: (index: number) => number;
-  /** When true the timer is frozen (user paused, hover hold, menu open...). */
-  paused: boolean;
+  modeFor: (index: number) => TimerMode;
 }
 
 interface UseCarouselResult {
@@ -31,7 +37,7 @@ interface UseCarouselResult {
  * and resuming are all exact: pausing freezes the bar where it is and resume
  * continues from the same point.
  */
-export function useCarousel({ count, durationFor, paused }: UseCarouselOptions): UseCarouselResult {
+export function useCarousel({ count, durationFor, modeFor }: UseCarouselOptions): UseCarouselResult {
   // `step` counts slide changes (0 = the first slide as the page loads).
   const [state, setState] = useState<{ index: number; direction: Direction; step: number }>({
     index: 0,
@@ -40,11 +46,12 @@ export function useCarousel({ count, durationFor, paused }: UseCarouselOptions):
   });
   const progress = useMotionValue(0);
 
-  const pausedRef = useRef(paused);
+  const mode = modeFor(state.index);
+  const modeRef = useRef(mode);
   const indexRef = useRef(state.index);
   useEffect(() => {
-    pausedRef.current = paused;
-  }, [paused]);
+    modeRef.current = mode;
+  }, [mode]);
   useEffect(() => {
     indexRef.current = state.index;
   }, [state.index]);
@@ -52,6 +59,8 @@ export function useCarousel({ count, durationFor, paused }: UseCarouselOptions):
   const goTo = useCallback(
     (target: number, dir?: Direction) => {
       const nextIndex = ((target % count) + count) % count;
+      // Already there: leave its timer (and gallery) where it is.
+      if (nextIndex === indexRef.current) return;
       progress.set(0);
       setState((s) =>
         s.index === nextIndex
@@ -72,11 +81,13 @@ export function useCarousel({ count, durationFor, paused }: UseCarouselOptions):
   useAnimationFrame((time) => {
     const last = lastFrameRef.current;
     lastFrameRef.current = time;
-    if (pausedRef.current || last === null) return;
+    if (modeRef.current === "paused" || last === null) return;
     // Cap a single step so returning to a backgrounded tab doesn't skip slides.
     const step = Math.min(time - last, 250) / durationFor(indexRef.current);
     const value = progress.get() + step;
-    if (value >= 1) {
+    if (value >= 1 && modeRef.current === "once") {
+      progress.set(1);
+    } else if (value >= 1) {
       next();
     } else {
       progress.set(value);

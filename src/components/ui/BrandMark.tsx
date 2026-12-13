@@ -24,8 +24,9 @@ export function BrandMark({ onClick }: { onClick?: () => void }) {
           height={brand.logoHeight}
           preload
           quality={90}
-          sizes="(min-width: 1280px) 200px, (min-width: 640px) 170px, 140px"
-          className="h-11 w-auto sm:h-[3.25rem] lg:h-12 xl:h-16"
+          sizes="(min-width: 1024px) 200px, (min-width: 640px) 170px, 140px"
+          // Desktop: sized to the mockup's logo slot (1672×941), scaled with --u.
+          className="h-11 w-auto sm:h-[3.25rem] lg:h-[max(2.75rem,calc(var(--u)*62))]"
         />
       ) : (
         <span className="flex flex-col leading-none" aria-hidden>

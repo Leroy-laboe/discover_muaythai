@@ -13,12 +13,27 @@
   --font-display: var(--font-anton), "Impact", "Arial Narrow", sans-serif;
   --font-sans: var(--font-barlow), ui-sans-serif, system-ui, sans-serif;
   --font-condensed: var(--font-barlow-condensed), "Arial Narrow", sans-serif;
+  /* Neon design (chapter 01): heavy italic headline, spaced labels. */
+  --font-heading: var(--font-montserrat), "Arial Black", sans-serif;
+
+  /* Neon design colours, sampled from the client's mockup. */
+  --color-fight: #f3020b;
+  --color-stat: #ff5d78;
+  --color-whatsapp: #12cf3a;
+
+  /* Paper design colours (chapter 02), sampled from the client's mockup. */
+  --color-paper: #fafafb;
+  --color-paper-ink: #19191c;
 
   --ease-strike: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 :root {
   color-scheme: dark;
+  /* Neon design scale: 1 mockup pixel. The design was drawn at 1672×941, so the
+     copy keeps the mockup's proportions at any desktop size, limited by
+     whichever of width or height runs out first. Desktop (lg+) only. */
+  --u: min(calc(100vw / 1672), calc(100svh / 941));
 }
 
 html,
@@ -39,9 +54,13 @@ body {
   color: #fff;
 }
 
-:focus-visible {
-  outline: 2px solid #fff;
-  outline-offset: 3px;
+/* In the base layer so utilities can change it (focus-ink, focus-visible:*):
+   an unlayered rule would beat every utility, whatever its specificity. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 3px;
+  }
 }
 
 /* ---------------------------------------------------------------------------
@@ -76,20 +95,53 @@ body {
 
 @utility hero-frame-split {
   @media (width >= 64rem) {
-    --safe: 36vw;
+    /* Copy-safe zone on the left and the photo's maximum height. Tuned to the
+       neon mockup (chapter 01): at 1672×941 the photo's people start at x≈700
+       and the top ~16% of the screen is left to the arcs and navigation (also
+       on wide, short windows). Small laptops keep at least 33rem clear, as the
+       copy stops shrinking there. */
+    --safe: max(41vw, 33rem);
+    --max-h: 84svh;
+    /* Width of the real photo (the people). */
+    --real-w: min(calc(100vw - var(--safe)), calc(var(--max-h) * var(--ar)));
     position: absolute;
     bottom: 0;
-    height: auto;
-    /* The real photo occupies min(...); a background extension (--ar-full > --ar)
-       widens the frame towards the copy. */
-    width: calc(
-      min(calc(100vw - var(--safe)), calc(100svh * var(--ar))) * var(--ar-full, var(--ar)) / var(--ar)
-    );
-    aspect-ratio: var(--ar-full, var(--ar));
+    /* Any extension (--ext-x / --ext-y > 1, see frameVars) grows the frame
+       towards the copy and the top; the real photo keeps its place. */
+    width: calc(var(--real-w) * var(--ext-x, 1));
+    height: calc(var(--real-w) / var(--ar) * var(--ext-y, 1));
   }
+}
 
-  @media (width >= 80rem) {
-    --safe: clamp(24rem, 30vw, 34rem);
+/* Paper design, phones/tablets: a lower band than other chapters', so the cards
+   and both buttons fit on screen. (Two classes: always beats hero-band.) */
+@utility hero-band-paper {
+  &.hero-band {
+    @media (width < 64rem) {
+      height: max(14rem, min(72vw, 40svh));
+    }
+
+    @media (40rem <= width < 64rem) {
+      height: max(18rem, min(80vw, 40svh));
+    }
+
+    @media (width < 64rem) and (height <= 700px) {
+      height: max(12.5rem, 33svh);
+    }
+  }
+}
+
+/* Paper design: the photo fills the screen right of the paper's torn edge
+   (from mockup x = 740), its left edge melting into the dark backdrop. */
+@utility hero-frame-beside {
+  @media (width >= 64rem) {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: calc(100% - var(--stage-x) - var(--u) * 740);
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 calc(var(--u) * 80));
+    mask-image: linear-gradient(to right, transparent 0, #000 calc(var(--u) * 80));
   }
 }
 
@@ -130,6 +182,52 @@ body {
   font-kerning: normal;
 }
 
+/* ---------------------------------------------------------------------------
+ * Neon tube (chapter 01 design): a gradient ring drawn as a masked border.
+ * Used twice per button: blurred underneath for the glow, crisp on top.
+ * ------------------------------------------------------------------------- */
+@utility neon-ring {
+  border-radius: inherit;
+  padding: var(--neon-w, 2px);
+  background: var(--neon-paint);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+}
+
+/* Hero buttons: the chapter-01 mockup's tube, red on the left through pink and
+   violet to cyan on the right (the client asked for it back on 2026-12-13). */
+@utility neon-spectrum {
+  --neon-paint: linear-gradient(90deg, #ff2347 0%, #ff3f8f 30%, #ff5fd0 46%, #a678ff 64%, #33d9ff 82%, #18d4ec 100%);
+}
+
+/* Its hot core: the same colours, almost white. */
+@utility neon-spectrum-core {
+  --neon-paint: linear-gradient(90deg, #ff9db0 0%, #ffd3e6 18%, #ffb3e4 40%, #e3b8f7 58%, #bfdcff 74%, #bdfcff 90%, #dcffff 100%);
+}
+
+/* The "Watch Our Story" play ring: cyan, with a paler core. */
+@utility neon-cyan {
+  --neon-paint: linear-gradient(#3fe6ff, #3fe6ff);
+}
+@utility neon-cyan-core {
+  --neon-paint: linear-gradient(#a6fbff, #a6fbff);
+}
+
+/* Red all the way round: the slide-03 gallery frame. */
+@utility neon-red {
+  --neon-paint: linear-gradient(90deg, #ff1f4f 0%, #e81f4c 50%, #ff1f4f 100%);
+}
+
+/* The tube's hot core: the same red, almost white in the middle. */
+@utility neon-red-core {
+  --neon-paint: linear-gradient(90deg, #ff6f90 0%, #ffc4d0 35%, #ffd6de 50%, #ffc4d0 65%, #ff6f90 100%);
+}
+
 /* Forward athletic lean used across headlines and buttons. */
 @utility lean {
   transform: skewX(-8deg);
@@ -159,6 +257,47 @@ body {
       linear-gradient(to bottom, transparent 0%, #000 14%);
     mask-composite: intersect;
   }
+}
+
+/* ---------------------------------------------------------------------------
+ * --stage-x: where the mockups' x = 0 falls on screen (desktop), so art drawn
+ * on a mockup's grid (the paper) follows the copy column (centred,
+ * max 120rem, lg:px-12 / xl:px-16; the mockups' copy starts at x ≈ 68).
+ * ------------------------------------------------------------------------- */
+@utility hero-stage {
+  @media (width >= 64rem) {
+    --stage-x: calc(max(0px, (100% - 120rem) / 2) + 3rem - var(--u) * 68);
+  }
+
+  @media (width >= 80rem) {
+    --stage-x: calc(max(0px, (100% - 120rem) / 2) + 4rem - var(--u) * 68);
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * Paper design (chapter 02): pre-rendered paint (scripts/render-paper-textures.py),
+ * each drawn on the mockup's 1672×941 grid and placed in mockup px (--u) from
+ * --stage-x.
+ * ------------------------------------------------------------------------- */
+
+/* The paper's torn edge, mockup x 420 → 1180, full height. */
+@utility paper-edge {
+  background: url("/images/textures/paper-edge.webp") 0 0 / 100% 100% no-repeat;
+}
+
+/* Phones: the same edge, along the bottom of the photo band. */
+@utility paper-edge-mobile {
+  background: url("/images/textures/paper-edge-m.webp") 0 100% / 100% 100% no-repeat;
+}
+
+/* The red stroke behind the headline's accent line. */
+@utility brush-red {
+  background: url("/images/textures/brush-red.webp") 0 0 / 100% 100% no-repeat;
+}
+
+/* The red sweep in the bottom-right corner (720 × 340 mockup px). */
+@utility brush-corner {
+  background: url("/images/textures/brush-corner.webp") 100% 100% / 100% 100% no-repeat;
 }
 
 /* ---------------------------------------------------------------------------
@@ -278,5 +417,12 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .hero-life {
     animation: none !important;
+  }
+}
+
+/* Focus rings on light surfaces (the paper design): dark instead of white. */
+@utility focus-ink {
+  & :focus-visible {
+    outline-color: var(--color-paper-ink);
   }
 }

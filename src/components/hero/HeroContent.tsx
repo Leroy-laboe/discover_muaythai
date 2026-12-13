@@ -3,6 +3,8 @@
 import { m, type Variants } from "framer-motion";
 import { CtaButton } from "@/components/ui/CtaButton";
 import { HeroHeadline } from "./HeroHeadline";
+import { HeroNeonContent } from "./HeroNeonContent";
+import { HeroPaperContent } from "./HeroPaperContent";
 import type { HeroLayout, HeroSlide } from "@/types/hero";
 import type { Direction } from "@/lib/animations";
 
@@ -13,12 +15,15 @@ export interface ContentVariants {
   brush: Variants;
   item: Variants;
   rule: Variants;
+  wipe: Variants;
 }
 
 interface HeroContentProps {
   slide: HeroSlide;
   variants: ContentVariants;
   direction: Direction;
+  /** Plays the slide's video full-screen (HeroCta.action "watch"). */
+  onWatch?: () => void;
 }
 
 /** Per-layout composition of the copy block. */
@@ -41,7 +46,16 @@ const layoutClass: Record<HeroLayout, { wrap: string; block: string }> = {
   },
 };
 
-export function HeroContent({ slide, variants, direction }: HeroContentProps) {
+export function HeroContent({ slide, variants, direction, onWatch }: HeroContentProps) {
+  if (slide.design === "neon")
+    return <HeroNeonContent slide={slide} variants={variants} direction={direction} onWatch={onWatch} />;
+  if (slide.design === "paper")
+    return <HeroPaperContent slide={slide} variants={variants} direction={direction} />;
+  return <BrushContent slide={slide} variants={variants} direction={direction} />;
+}
+
+/** The original chapter design: lettering artwork and skewed "strike" buttons. */
+function BrushContent({ slide, variants, direction }: HeroContentProps) {
   const { layout } = slide;
   // Phones/tablets: the copy tucks into the photo band's faded lower edge.
   const mobileWrap = "-mt-16 sm:-mt-20 lg:mt-0";
@@ -102,13 +116,13 @@ export function HeroContent({ slide, variants, direction }: HeroContentProps) {
           >
             {slide.pillars.map((pillar, i) => (
               <li
-                key={pillar}
+                key={pillar.label}
                 className="flex items-baseline gap-2 font-condensed text-[0.9375rem] font-semibold uppercase tracking-[0.05em] text-white/85 lg:text-base"
               >
                 <span className="text-xs tracking-[0.18em] text-brand">
                   {String(i + 1).padStart(2, "0")}
                 </span>
-                {pillar}
+                {pillar.label}
               </li>
             ))}
           </m.ul>

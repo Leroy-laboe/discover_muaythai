@@ -174,6 +174,8 @@ export function useKenBurns(
 }
 
 /** Subscribe to a CSS media query (false during server render). */
+export const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
+
 export function useMediaQuery(query: string): boolean {
   return useSyncExternalStore(
     (onChange) => {

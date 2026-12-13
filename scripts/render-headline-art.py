@@ -1,8 +1,8 @@
 """Render chapter headlines as lettering artwork in the chapter-01 style.
 
-Chapter 01's "BIRTH OF A / HERO" lettering comes from the client mockup. This
-script gives every other chapter the same treatment so the four headlines read
-as one design:
+Chapters in the "brush" design (HeroDesign) get headline lettering in this
+style, so their headlines read as one design. Chapters in a live-type design
+(neon, paper) are skipped, and artwork for them is dropped from the manifest:
 
   lead line    white, condensed heavy italic (Anton) with a worn-print texture
   accent line  red, heavy italic (Barlow Semi Condensed Black) painted with a
@@ -39,21 +39,24 @@ LEAD_CAP = 200        # output px (2x CSS) — matches the chapter-01 artwork sc
 ACCENT_CAP_MAX = 1.5  # accent cap height relative to the lead (as in "HERO")
 WHITE = np.array([246, 246, 244], np.float32)
 RED = np.array([216, 0, 4], np.float32)       # sampled from the chapter-01 "HERO"
-SKIP = {"birth-of-a-hero"}                     # uses the original mockup lettering
+# Designs whose headline is live type (no artwork): see HeroDesign in src/types/hero.ts.
+LIVE_TYPE = {"neon", "paper"}
 
 
 # --------------------------------------------------------------------------- copy
 def read_headlines():
-    """Pull (id, layout, lead, accent) for each slide out of heroSlides.ts."""
+    """Pull (id, layout, design, lead, accent) for each slide out of heroSlides.ts."""
     src = SLIDES_TS.read_text(encoding="utf-8")
     out = []
-    for m in re.finditer(r'id:\s*"([^"]+)"(.*?)(?=\n  \{\n    id:|\n\];)', src, re.S):
+    # Each slide is a top-level `  {` entry of the array (it may open with a comment).
+    for m in re.finditer(r'id:\s*"([^"]+)"(.*?)(?=\n  \{\n|\n\];)', src, re.S):
         sid, body = m.group(1), m.group(2)
         layout = re.search(r'layout:\s*"([^"]+)"', body).group(1)
+        design = re.search(r'design:\s*"([^"]+)"', body)
         lines = re.findall(r'\{\s*text:\s*"([^"]+)",\s*tone:\s*"(light|accent)"', body)
         lead = " ".join(t for t, tone in lines if tone == "light")
         accent = " ".join(t for t, tone in lines if tone == "accent")
-        out.append((sid, layout, lead.upper(), accent.upper()))
+        out.append((sid, layout, design.group(1) if design else "brush", lead.upper(), accent.upper()))
     return out
 
 
@@ -402,8 +405,11 @@ def main():
     ap.add_argument("--preview")
     args = ap.parse_args()
     manifest = json.loads(MANIFEST.read_text()) if MANIFEST.exists() else {}
-    for sid, layout, lead, accent in read_headlines():
-        if sid in SKIP or (args.ids and sid not in args.ids):
+    slides = [h for h in read_headlines() if h[2] not in LIVE_TYPE]
+    # Drop artwork for slides that are gone or now use live type.
+    manifest = {k: v for k, v in manifest.items() if k in {h[0] for h in slides}}
+    for sid, layout, _design, lead, accent in slides:
+        if args.ids and sid not in args.ids:
             continue
         manifest[sid] = render(sid, layout, lead, accent, args.preview)
     MANIFEST.write_text(json.dumps(manifest, indent=2) + "\n")

@@ -1,22 +1,57 @@
 export interface NavItem {
   label: string;
   href: string;
+  /** Shown in a dropdown on desktop and as sub-links in the mobile menu. */
+  children?: NavItem[];
 }
 
 /**
- * Primary navigation.
+ * Primary navigation (from the client's chapter-01 mockup).
  * TODO(links): placeholder anchors — point these at real routes as pages are built.
+ * TODO(content): the dropdown entries are suggestions; confirm them with the client.
  */
 export const primaryNav: NavItem[] = [
   { label: "Our Mission", href: "#our-mission" },
-  { label: "Programme", href: "#programme" },
-  { label: "Our Impact", href: "#our-impact" },
+  {
+    label: "Programmes",
+    href: "#programme",
+    // Programme strands (from the earlier chapter-02 copy).
+    children: [
+      { label: "Muaythai Training", href: "#programme-muaythai" },
+      { label: "Education & English Classes", href: "#programme-education" },
+      { label: "Personal Development", href: "#programme-development" },
+      { label: "Teamwork & Leadership", href: "#programme-leadership" },
+      { label: "Life Skills", href: "#programme-life-skills" },
+    ],
+  },
+  { label: "Impact", href: "#our-impact" },
   { label: "Stories", href: "#stories" },
-  { label: "Get Involved", href: "#get-involved" },
-  { label: "About Us", href: "#about-us" },
+  {
+    label: "About Us",
+    href: "#about-us",
+    children: [
+      { label: "Our Story", href: "#our-story" },
+      { label: "Our Team", href: "#our-team" },
+      { label: "Partners", href: "#partner" },
+      { label: "Contact", href: "#contact" },
+    ],
+  },
 ];
 
-export const supportCta: NavItem = { label: "Support Our Cause", href: "#support" }; // TODO(links): /support
+export const supportCta: NavItem = { label: "Get Involved", href: "#get-involved" }; // TODO(links): /get-involved
+
+/** TODO(links): no site search yet. */
+export const searchLink: NavItem = { label: "Search", href: "#search" };
+
+/**
+ * Floating contact buttons (bottom-right on every page).
+ * TODO(links): WhatsApp needs the academy's number as https://wa.me/<number>
+ * (international format, digits only); the chat button needs a chat service or contact page.
+ */
+export const contactLinks = {
+  whatsapp: { label: "Chat with us on WhatsApp", href: "#whatsapp" },
+  chat: { label: "Send us a message", href: "#contact" },
+};
 
 /**
  * Brand mark. The official logo (black badge, white lettering) with its white
@@ -26,6 +61,8 @@ export const supportCta: NavItem = { label: "Support Our Cause", href: "#support
 export const brand = {
   name: "Discover Muaythai",
   tagline: "Birth of a Hero",
+  /** Shown beside the logo in the desktop navigation (two lines). */
+  descriptor: "Social Enterprise\nfor Youth Empowerment",
   logoSrc: "/images/discover-muaythai-logo.png" as string | null,
   /** Intrinsic size of the logo file (820 × 263). */
   logoWidth: 820,

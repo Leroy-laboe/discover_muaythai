@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Anton, Barlow, Barlow_Condensed } from "next/font/google";
+import { Anton, Barlow, Barlow_Condensed, Montserrat } from "next/font/google";
 import "./globals.css";
 
 const anton = Anton({
@@ -11,7 +11,18 @@ const anton = Anton({
 
 const barlow = Barlow({
   variable: "--font-barlow",
-  weight: ["400", "500", "600"],
+  // 700: the paper design's button labels (chapter 02).
+  weight: ["400", "500", "600", "700"],
+  subsets: ["latin"],
+  display: "swap",
+});
+
+/* The neon and paper designs (chapters 01–02): heavy italic headlines, spaced
+   eyebrows, the nav tagline. One variable font file serves every weight. */
+const montserrat = Montserrat({
+  variable: "--font-montserrat",
+  weight: ["500", "600", "700", "800", "900"],
+  style: ["normal", "italic"],
   subsets: ["latin"],
   display: "swap",
 });
@@ -53,7 +64,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${anton.variable} ${barlow.variable} ${barlowCondensed.variable} antialiased`}
+      className={`${anton.variable} ${barlow.variable} ${barlowCondensed.variable} ${montserrat.variable} antialiased`}
     >
       <body className="min-h-svh bg-ink">{children}</body>
     </html>
