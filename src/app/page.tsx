@@ -1,5 +1,6 @@
 import { HeroSection } from "@/components/hero/HeroSection";
 import { ImpactSection } from "@/components/impact/ImpactSection";
+import { InvolvedSection } from "@/components/involved/InvolvedSection";
 import { LocationsSection } from "@/components/locations/LocationsSection";
 import { NewsSection } from "@/components/news/NewsSection";
 import { PartnersSection } from "@/components/partners/PartnersSection";
@@ -23,6 +24,7 @@ export default function Home() {
         <NewsSection />
         <PartnersSection />
         <LocationsSection />
+        <InvolvedSection />
       </main>
       <FloatingContact />
     </>
