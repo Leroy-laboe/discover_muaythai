@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Anton, Barlow, Barlow_Condensed, Montserrat } from "next/font/google";
+import { Anton, Barlow, Barlow_Condensed, Figtree, Montserrat } from "next/font/google";
 import "./globals.css";
 
 const anton = Anton({
@@ -34,6 +34,14 @@ const barlowCondensed = Barlow_Condensed({
   display: "swap",
 });
 
+/* Sections below the hero (from "Impact at a Glance"): the closest match to the mockup's type. */
+const figtree = Figtree({
+  variable: "--font-figtree",
+  style: ["normal", "italic"],
+  subsets: ["latin"],
+  display: "swap",
+});
+
 /*
  * Base for absolute URLs in metadata (the link-preview image needs one). On
  * Vercel this is detected automatically; on any other host set NEXT_PUBLIC_SITE_URL
@@ -64,7 +72,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${anton.variable} ${barlow.variable} ${barlowCondensed.variable} ${montserrat.variable} antialiased`}
+      data-scroll-behavior="smooth"
+      className={`${anton.variable} ${barlow.variable} ${barlowCondensed.variable} ${montserrat.variable} ${figtree.variable} antialiased`}
     >
       <body className="min-h-svh bg-ink">{children}</body>
     </html>

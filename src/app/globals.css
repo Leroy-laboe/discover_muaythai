@@ -25,6 +25,9 @@
   --color-paper: #fafafb;
   --color-paper-ink: #19191c;
 
+  /* Impact section, sampled from the client's mockup. */
+  --font-section: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
+
   --ease-strike: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -36,10 +39,43 @@
   --u: min(calc(100vw / 1672), calc(100svh / 941));
 }
 
+/* A section drawn on the 1672×941 stage (lg+). On screens wider than the
+   mockup the stage keeps up with the width instead of leaving dark margins at
+   the sides: --u may grow until the stage is 941/800 of the screen's height
+   (the same limit as the stories section, so the type matches from section
+   to section), and the section grows with it, a little taller than the
+   screen. At the mockup's proportions or narrower nothing changes. */
+@utility stage-fill {
+  --u: min(calc(100vw / 1672), calc(100svh / 800));
+  height: max(100svh, calc(var(--u) * 941));
+}
+
 html,
 body {
   background: var(--color-ink);
   color: #fff;
+}
+
+/* Links to a section land below the fixed top bar (its scrolled height). */
+html {
+  scroll-padding-top: 4rem;
+}
+@media (min-width: 40rem) {
+  html {
+    scroll-padding-top: 4.5rem;
+  }
+}
+@media (min-width: 64rem) {
+  html {
+    scroll-padding-top: max(4rem, calc(var(--u) * 72));
+  }
+}
+
+/* Links to a section glide there (matched by data-scroll-behavior on <html>). */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
 }
 
 body {
