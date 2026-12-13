@@ -5,6 +5,8 @@
  * mockup's; confirm them with DMT.
  * TODO(links): the buttons go to placeholder anchors until the enquiry forms
  * or pages exist.
+ * The photos (top right, and the cards') are the client's own, set into the
+ * mockup's shapes by scripts/compose-involved-photos.py.
  */
 export type InvolvedIcon =
   | "check"
@@ -41,9 +43,9 @@ export const involved = {
   intro:
     "There are many ways to support our mission of empowering\nyoung people through Muay Thai, education and personal\ndevelopment.",
   photo: {
-    src: "/images/involved/photo.webp",
-    mobile: "/images/involved/photo-m.webp",
-    alt: "A smiling young athlete and his coach, both in DMT shirts, clasping hands in a high five at an outdoor training session.",
+    src: "/images/involved/top.webp",
+    mobile: "/images/involved/top-m.webp",
+    alt: "A coach in a Superbon Muaythai Academy shirt holding pads as a young trainee in red gloves strikes them, with others training on the bags around them.",
   },
   ways: [
     {
@@ -57,7 +59,7 @@ export const involved = {
       ],
       featureGap: 19.5,
       button: { label: "Enquire About Training", href: "#enquire-training" },
-      photo: { src: "/images/involved/card-1.webp", alt: "A young boxer in black gloves guarding his face, other students training behind him." },
+      photo: { src: "/images/involved/join.webp", alt: "People training on a row of punch bags along a Muay Thai gym, city towers through the windows behind them." },
     },
     {
       featured: true,
@@ -71,7 +73,7 @@ export const involved = {
       ],
       featureGap: 16.5,
       button: { label: "Discuss a Partnership", href: "#contact" },
-      photo: { src: "/images/involved/card-2.webp", alt: "Two people in suits shaking hands in front of city towers at sunset." },
+      photo: { src: "/images/involved/partner.webp", alt: "A DMT facilitator talking with young people round a table at a youth social entrepreneurship workshop." },
     },
     {
       icon: "heart",
@@ -84,7 +86,7 @@ export const involved = {
       ],
       featureGap: 29.5,
       button: { label: "Contribute or Support", href: "#support" },
-      photo: { src: "/images/involved/card-3.webp", alt: "Hands wrapping a fighter's knuckles in red hand wraps." },
+      photo: { src: "/images/involved/support.webp", alt: "A pair of red boxing gloves and rolled red hand wraps on a dark floor." },
     },
   ] satisfies Way[],
   who: {
