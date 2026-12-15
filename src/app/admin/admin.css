@@ -1,0 +1,54 @@
+/* The admin area is light, on the website's dark page: these apply only while an admin page is shown. */
+html:has(.dmt-admin) {
+  color-scheme: light;
+  background: #fbfbfd;
+  scroll-padding-top: 1rem;
+}
+body:has(.dmt-admin) {
+  background: #fbfbfd;
+  color: #0e1013;
+  font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: -0.011em;
+}
+/* The website's focus ring is white, which can't be seen here. */
+.dmt-admin :focus-visible {
+  outline: 2px solid #b50d20;
+  outline-offset: 2px;
+}
+.dmt-admin .on-dark :focus-visible {
+  outline-color: #fff;
+}
+/* On screens wider than the mockup the cards widen, and the boxer stays at the banner's right edge. */
+.dmt-banner {
+  background:
+    radial-gradient(90% 120% at 0% 100%, #6d0a15 0%, rgb(60 8 14 / 0.75) 28%, transparent 62%),
+    #101012;
+}
+.dmt-banner-photo {
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 9%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 9%);
+}
+/* The news dashboard. The hand wraps stay at the right edge, but never slide under the heading. */
+.dmt-news-banner {
+  background: linear-gradient(90deg, #0a0a0b, #131314 45%);
+}
+.dmt-news-photo {
+  left: max(365px, 100% - 980px);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 14%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 14%);
+}
+@media (width < 80rem) {
+  .dmt-news-photo {
+    left: max(300px, 100% - 980px);
+  }
+}
+@media (width < 40rem) {
+  .dmt-news-photo {
+    left: 10%;
+    opacity: 0.3;
+  }
+}
+.dmt-ring {
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 45%);
+  mask-image: linear-gradient(180deg, transparent 0, #000 45%);
+}
