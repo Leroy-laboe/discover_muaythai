@@ -6,6 +6,7 @@ Cinematic homepage hero for Discover Muaythai. Built with Next.js 16 (App Router
 npm install
 npm run dev     # http://localhost:3000
 npm run build
+npm test        # the chatbot's logic
 ```
 
 ## Structure
@@ -72,6 +73,71 @@ On phones and tablets every slide shows its photo as a band above the copy. The 
 - **Entrance**: the photo opens out of a red slash, scrubbed with the scroll. The copy and figures play in groups at set points (`CUE` in `ImpactSection.tsx`, played by `ScrollReveal`) and reset when scrolled back up. On desktop everything is in by the time the section fills the screen. On phones each part plays as it scrolls into view.
 - **Reduced motion**: nothing slides.
 - Only transforms, opacity and the photo's small clip change with the scroll. A plain `scale` on the hero, a screen-sized `clip-path` or a CSS mask on the photo each stuttered on an Intel UHD 620 laptop.
+
+## Admin area (`/admin`)
+
+Where the website's content in the Supabase database is edited. It has two parts:
+
+- **News admin** (`/admin`), for DMT's staff: Dashboard, News & Updates and Media, nothing else. It follows `assets/admin/news-dashboard-mockup.png`.
+- **Full website admin** (`/admin/website`), for administrators only: every other section, staff access and the activity log. It follows `assets/admin/dashboard-mockup.png`, and opens from the menu under your name.
+
+Both mockups are 1672×941, and both use DMT's official logo where the mockup draws another one. **Only the chatbot reads the database so far**: the homepage's sections still take their copy from `src/data/`, so publishing here doesn't change them until they are connected.
+
+**Setup**: `.env.local` needs `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. Both are public by design. The secret (`service_role`) key is never used and must not be added. Optional: `ADMIN_HELP_EMAIL`, the address staff see on the Help page; until it is set, the page tells them to ask whoever gave them their login. Database, first admin and emails: `supabase/README.md`.
+
+```
+src/
+  proxy.ts                     /admin only: renews the sign-in, sends visitors to the sign-in page
+  app/admin/(account)/         sign in, forgot password, email links (confirm), set password, no access
+  app/admin/(panel)/(news)/    dashboard, news, media, account, help, and the pages of one article or file
+  app/admin/(panel)/(website)/ website (dashboard), [section] lists, edit/[type]/[id], new/[type], updates (search), settings
+  app/admin/_actions/          every change: auth, content, media, staff
+  components/admin/            AdminShell (both menus), Corner (bell, account), ItemTable, EditRecord and its panels, Uploader
+  lib/admin/schema.ts          what can be edited: each table's section, fields and help text
+  lib/admin/session.ts         requireStaff(), requireAdmin(), mayEdit(): every page and action starts here
+  lib/admin/data.ts, errors.ts reading, and the database's refusals in plain words
+  lib/supabase/                the server's client (as the signed-in person) and the project's address
+```
+
+- **The database is the lock.** Everything runs as the signed-in person, so its row policies and approval rules hold even if a page has a mistake. Hidden buttons are only a courtesy. One rule is the website's own: keeping editors and approvers to news and media (`NEWS_TYPES` in `lib/admin/schema.ts`). The database itself gives those roles every section.
+- **Sign-in** is kept in cookies that scripts can't read and that are only sent to `/admin`.
+- **Editors' changes to published content** wait as proposals until an approver applies them.
+- **Files** go from the browser straight to private storage with a one-time permit. Publishing one copies it to the public folder, and puts everything back if a step fails. A file showing people needs recorded consent.
+- **A new column**: add it to the table (`supabase/README.md`), then to `lib/admin/schema.ts`.
+- The photos in the banners and the menu are cut from the mockups by `scripts/extract-admin-art.py` and enlarged with `scripts/upscale-photo.py`.
+
+## Chatbot
+
+The floating chat button opens the DMT Assistant: visitors press buttons or type a question, and read answers. Everything it says comes from **published** records in Supabase, so it is edited in `/admin/website` (Chatbot, Services, Locations and so on), not in the code. A typed question goes to the AI while that is switched on (below). Otherwise, or when the AI can't be reached, it is compared in the browser with the published questions, their keywords and their answers: the chat shows the one that clearly fits, offers the ones that may, or says it has no answer. Conversations aren't stored.
+
+```
+src/
+  lib/chatbot/guide.ts          turns the published records into the menu, buttons and answers
+  lib/chatbot/load.ts           reads them, as an anonymous visitor
+  lib/chatbot/conversation.ts   Back, Main menu, Restart, and which buttons come next
+  lib/chatbot/search.ts         finds the published answers that fit what was typed
+  lib/chatbot/ask.ts            asks the AI, through the Supabase function
+  data/chatbot.ts               how it looks: banner, the four topic cards, suggested questions
+  lib/supabase/public.ts        the visitor's client: use it for anything public, never the admin's
+  app/api/chatbot/              what the browser fetches when the chat is opened
+  app/api/revalidate/           where the database says that something was published or withdrawn
+  components/chatbot/           ChatLauncher (button, state) · ChatPanel · ChatHome (cards, suggestions) · Answer
+tests/                          npm test (needs Node 22.18 or later)
+```
+
+- **The AI** is Groq, behind the Supabase Edge Function `supabase/functions/dmt-chat`. It is off until `NEXT_PUBLIC_CHAT_AI=on` is set (`.env.local`, and the website's host) and the site restarted or rebuilt; setup is in `supabase/README.md`, step 6. The Groq key is a Supabase secret and never belongs in this project.
+- **What the AI may say**: about DMT, only what the published records say or plainly imply; about Muay Thai as a sport, general information. The function rejects an answer about DMT that names no record, or one that holds a number, link or email address its records don't have. "I don't know" and greetings are fixed sentences (`data/chatbot.ts`), and the buttons under an answer are the records it rests on.
+- **First content**: run `supabase/chatbot-content.sql` once (`supabase/README.md`, step 5).
+- **Main menu**: the published topics without a parent. A topic shows its text, then the records it lists, its questions and its subtopics.
+- **Topic cards**: four topics are drawn as cards, chosen by slug in `data/chatbot.ts`; the main menu's others are slim buttons. The "Or try asking" questions are there too, worded exactly as in the database: reword one in the admin area and it has to change here, or it isn't offered.
+- **Keywords** on a question are what typing finds it by. Add the words people use, in Malay too.
+- **The banner** is made from `public/images/chat.jpeg` by `scripts/prepare-chat-banner.py`.
+- **An answer** is its own text, or the records linked to it. A planned record, or one with unconfirmed details, says so everywhere it appears.
+- **Nothing published?** The visitor is told so, and shown DMT's main contacts (marked "The main contact of its kind"), or the Contact section while there are none.
+- **A service's booking button**: write a question about it, link the service and add the link (such as `https://wa.me/60…`) under the question's sources. It then appears beside the service.
+- **"Ask DMT"**: add `#contact` as a link under a question's sources, and the answer ends with DMT's contacts.
+- **The greeting** is the section text `chatbot.welcome`.
+- **How fresh**: publishing in `/admin` shows at once. Changes made elsewhere show within two minutes, or at once when the database can reach `/api/revalidate` (`WEBSITE_REVALIDATE_SECRET`, see `supabase/README.md`).
 
 ## Image assets: action needed
 
