@@ -1,0 +1,6 @@
+node_modules/
+tests/local/package-lock.json
+.temp/
+.branches/
+# Holds DMT's internal notes, and this repository is public.
+chatbot-knowledge.sql
