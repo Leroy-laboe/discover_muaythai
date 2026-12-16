@@ -23,7 +23,7 @@ export function Topics({ guide, options, onChoose }: TopicsProps) {
   return (
     <div className="space-y-2.5">
       {cards.length > 0 && (
-        <div className="grid grid-cols-2 gap-2.5 @xl:grid-cols-4">
+        <div className="chat-stagger grid grid-cols-2 gap-2.5 @xl:grid-cols-4">
           {cards.map(({ node, icon, hint }) => (
             <button
               key={node.id}
@@ -42,7 +42,7 @@ export function Topics({ guide, options, onChoose }: TopicsProps) {
         </div>
       )}
       {rest.length > 0 && (
-        <div className="grid gap-2.5 @md:grid-cols-2">
+        <div className="chat-stagger grid gap-2.5 [--after:4] @md:grid-cols-2">
           {rest.map((node) => <Choice key={node.id} node={node} onChoose={onChoose} />)}
         </div>
       )}
@@ -78,7 +78,7 @@ export function Suggestions({ guide, onChoose }: Omit<TopicsProps, "options">) {
   return (
     <div>
       <p className="text-[0.9375rem] font-bold text-[#3a3c42]">Or try asking:</p>
-      <div className="mt-2 flex flex-wrap gap-2">
+      <div className="chat-stagger mt-2 flex flex-wrap gap-2 [--after:6]">
         {questions.map(({ node, Face }) => (
           <button
             key={node.id}

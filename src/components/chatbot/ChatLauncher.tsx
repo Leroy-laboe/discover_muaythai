@@ -5,7 +5,7 @@ import { X } from "lucide-react";
 import { aiIsOn, askAi } from "@/lib/chatbot/ask";
 import { before, move, replyKey, replyTo, stillValid, typedIn, type Move, type Replies, type Turns } from "@/lib/chatbot/conversation";
 import type { ChatGuide } from "@/lib/chatbot/types";
-import { ChatPanel } from "./ChatPanel";
+import { ChatPanel, type Leave } from "./ChatPanel";
 
 const PANEL_ID = "dmt-chat";
 /** Opened again later than this, the chatbot reads its content again. */
@@ -24,6 +24,7 @@ export function ChatLauncher({ label, className }: { label: string; className: s
   const [turns, setTurns] = useState<Turns>([]);
   const [replies, setReplies] = useState<Replies>({});
   const button = useRef<HTMLButtonElement>(null);
+  const leave = useRef<Leave>(null);
   const readAt = useRef(0);
   const reading = useRef(false);
 
@@ -70,6 +71,7 @@ export function ChatLauncher({ label, className }: { label: string; className: s
     setOpen(false);
     button.current?.focus({ preventScroll: true });
   };
+  const putAway = () => (leave.current ? leave.current(minimise) : minimise());
   const end = () => {
     setTurns([]);
     setReplies({});
@@ -77,20 +79,20 @@ export function ChatLauncher({ label, className }: { label: string; className: s
   };
 
   return (
-    <div className="contents" onKeyDown={(event) => event.key === "Escape" && open && minimise()}>
+    <div className="contents" onKeyDown={(event) => event.key === "Escape" && open && putAway()}>
       <button
         ref={button}
         type="button"
-        onClick={open ? minimise : show}
+        onClick={open ? putAway : show}
         aria-expanded={open}
         aria-controls={open ? PANEL_ID : undefined}
         className={`${className} cursor-pointer bg-[linear-gradient(140deg,#ff2a5c_0%,#e2479c_38%,#8d68ef_68%,#4cb6ff_100%)] shadow-[0_10px_30px_-8px_rgb(226_71_156/0.65)]`}
       >
         <span className="sr-only">{open ? "Minimise the chat" : label}</span>
         {open ? (
-          <X aria-hidden className="size-[46%]" strokeWidth={2.4} />
+          <X aria-hidden className="chat-face size-[46%]" strokeWidth={2.4} />
         ) : (
-          <svg aria-hidden viewBox="0 0 24 24" className="size-[56%]">
+          <svg aria-hidden viewBox="0 0 24 24" className="chat-face size-[56%]">
             <path
               d="M12 3.6c5 0 9 3.3 9 7.4s-4 7.4-9 7.4c-1.1 0-2.1-.15-3-.45L4.6 19.8l1.3-3.7C4.1 14.8 3 13 3 11c0-4.1 4-7.4 9-7.4Z"
               fill="#fff"
@@ -104,6 +106,8 @@ export function ChatLauncher({ label, className }: { label: string; className: s
       {open && (
         <ChatPanel
           id={PANEL_ID}
+          ref={leave}
+          button={button}
           guide={guide}
           failed={failed}
           turns={turns}

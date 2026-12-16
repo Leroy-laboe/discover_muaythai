@@ -125,6 +125,7 @@ src/
 tests/                          npm test (needs Node 22.18 or later)
 ```
 
+- **On phones** the chat is a card floating over the lower part of the screen (`useSheet.ts`). The site's header and some of the page stay in view above it, dimmed and slightly blurred, and the page keeps its place. Tapping the page, pulling the top bar down or Android's Back puts the chat away and keeps the conversation; the cross ends it. On every screen the chat grows out of the chat button and shrinks back into it; with reduced motion it just appears.
 - **The AI** is Groq, behind the Supabase Edge Function `supabase/functions/dmt-chat`. It is off until `NEXT_PUBLIC_CHAT_AI=on` is set (`.env.local`, and the website's host) and the site restarted or rebuilt; setup is in `supabase/README.md`, step 6. The Groq key is a Supabase secret and never belongs in this project.
 - **What the AI may say**: about DMT, only what the published records say or plainly imply; about Muay Thai as a sport, general information. The function rejects an answer about DMT that names no record, or one that holds a number, link or email address its records don't have. "I don't know" and greetings are fixed sentences (`data/chatbot.ts`), and the buttons under an answer are the records it rests on.
 - **First content**: run `supabase/chatbot-content.sql` once (`supabase/README.md`, step 5).

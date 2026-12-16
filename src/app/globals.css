@@ -1248,14 +1248,48 @@ body {
 /* ---------------------------------------------------------------------------
  * The guided chatbot (components/chatbot). Still with reduced motion.
  * ------------------------------------------------------------------------- */
+/* Phones: the page behind the sheet keeps its place. */
+@media (width < 40rem) {
+  html:has(.chat-panel) {
+    overflow: hidden;
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
+  /* Grows out of the chat button (useSheet.ts sets where that is), and shrinks back into it. */
   .chat-panel {
-    animation: chat-in 0.3s var(--ease-strike);
-    transform-origin: bottom right;
+    animation: chat-open 0.48s cubic-bezier(0.2, 1.15, 0.35, 1);
+  }
+
+  .chat-shade {
+    animation: chat-fade 0.35s ease-out;
+  }
+
+  /* The button's icon turns into the cross and back. */
+  .chat-face {
+    animation: chat-face 0.4s cubic-bezier(0.3, 1.6, 0.5, 1);
   }
 
   .chat-turn {
     animation: chat-in 0.25s var(--ease-strike);
+  }
+
+  /* Cards and buttons rise in one after another. --after: how many come before these. */
+  .chat-stagger > * {
+    animation: chat-rise 0.4s var(--ease-strike) backwards;
+    animation-delay: calc((var(--after, 0) + var(--nth, 0)) * 45ms + 60ms);
+  }
+
+  .chat-stagger > :nth-child(2) {
+    --nth: 1;
+  }
+
+  .chat-stagger > :nth-child(3) {
+    --nth: 2;
+  }
+
+  .chat-stagger > :nth-child(n + 4) {
+    --nth: 3;
   }
 
   .chat-dot {
@@ -1263,10 +1297,42 @@ body {
   }
 }
 
+@keyframes chat-open {
+  from {
+    opacity: 0;
+    scale: 0.08;
+  }
+
+  35% {
+    opacity: 1;
+  }
+}
+
 @keyframes chat-in {
   from {
     opacity: 0;
     translate: 0 0.75rem;
+  }
+}
+
+@keyframes chat-rise {
+  from {
+    opacity: 0;
+    translate: 0 1.25rem;
+  }
+}
+
+@keyframes chat-face {
+  from {
+    opacity: 0;
+    rotate: -90deg;
+    scale: 0.4;
+  }
+}
+
+@keyframes chat-fade {
+  from {
+    opacity: 0;
   }
 }
 
