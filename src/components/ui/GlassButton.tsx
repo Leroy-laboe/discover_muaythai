@@ -78,6 +78,7 @@ export function GlassPlayButton({
   size = "lg",
   surface = "dark",
   className = "",
+  external = false,
 }: {
   label: string;
   href?: string;
@@ -85,6 +86,8 @@ export function GlassPlayButton({
   size?: "lg" | "md";
   surface?: ButtonSurface;
   className?: string;
+  /** Opens the link in a new tab (another site). */
+  external?: boolean;
 }) {
   const classes = `btn btn-secondary btn-${size}${surface === "light" ? " btn-light" : ""} ${className}`;
   const face = (
@@ -100,7 +103,12 @@ export function GlassPlayButton({
   );
   if (href)
     return (
-      <Link href={href} onClick={onClick} className={classes}>
+      <Link
+        href={href}
+        onClick={onClick}
+        className={classes}
+        {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+      >
         {face}
       </Link>
     );

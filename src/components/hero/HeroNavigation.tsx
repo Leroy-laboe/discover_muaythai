@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useSyncExternalStore } from "react";
+import { usePathname } from "next/navigation";
+import { useSyncExternalStore, type ReactNode } from "react";
 import { m, useReducedMotion } from "framer-motion";
 import { Menu, Search } from "lucide-react";
 import { BrandMark } from "@/components/ui/BrandMark";
@@ -16,6 +17,10 @@ interface HeroNavigationProps {
   surface: HeroSurface;
   menuOpen: boolean;
   onOpenMenu: () => void;
+  /** Shown before the search button (and before the menu button on phones): the shop's cart. */
+  cart?: ReactNode;
+  /** On the dark bar from the top, for a page whose top is light (the shop). */
+  solid?: boolean;
 }
 
 /** Navigation text (mockup: 20 px at 1672×941, scaled with --u on desktop). */
@@ -39,8 +44,10 @@ const atTop = () => false;
  * then on a dark bar, a little slimmer, once the page scrolls, so the white links
  * read over every section, light ones included.
  */
-export function HeroNavigation({ surface, menuOpen, onOpenMenu }: HeroNavigationProps) {
+export function HeroNavigation({ surface, menuOpen, onOpenMenu, cart, solid = false }: HeroNavigationProps) {
   const paper = surface === "paper";
+  // A link to a page of its own (the shop) stays underlined while that page is open.
+  const pathname = usePathname();
   const reduceMotion = useReducedMotion();
 
   // Re-renders only when the answer flips; a reload part-way down starts backed.
@@ -54,13 +61,14 @@ export function HeroNavigation({ surface, menuOpen, onOpenMenu }: HeroNavigation
       animate={{ opacity: 1, y: 0 }}
       transition={navEntrance}
       data-scrolled={scrolled}
+      data-solid={solid}
       className="group/bar fixed inset-x-0 top-0 z-40"
     >
       {/* The backing fades in on its own layer, so only its opacity changes. No blur behind it:
           that would be worked out again for every frame of every scroll. */}
       <span
         aria-hidden
-        className="pointer-events-none absolute inset-0 border-b border-white/10 bg-ink/[0.96] opacity-0 shadow-[0_10px_30px_-12px_rgb(0_0_0/0.6)] transition-opacity duration-300 group-data-[scrolled=true]/bar:opacity-100"
+        className="pointer-events-none absolute inset-0 border-b border-white/10 bg-ink/[0.96] opacity-0 shadow-[0_10px_30px_-12px_rgb(0_0_0/0.6)] transition-opacity duration-300 group-data-[scrolled=true]/bar:opacity-100 group-data-[solid=true]/bar:opacity-100"
       />
       <nav
         aria-label="Primary"
@@ -100,11 +108,15 @@ export function HeroNavigation({ surface, menuOpen, onOpenMenu }: HeroNavigation
                 />
               ) : (
                 <li key={item.href}>
-                  <Link href={item.href} className={linkClass}>
+                  <Link
+                    href={item.href}
+                    aria-current={item.href === pathname ? "page" : undefined}
+                    className={`${linkClass} group/current`}
+                  >
                     {item.label}
                     <span
                       aria-hidden
-                      className="absolute inset-x-0 bottom-0.5 h-0.5 origin-left scale-x-0 bg-brand transition-transform duration-500 ease-strike group-hover/nav:scale-x-100"
+                      className="absolute inset-x-0 bottom-0.5 h-0.5 origin-left scale-x-0 bg-brand transition-transform duration-500 ease-strike group-hover/nav:scale-x-100 group-aria-[current=page]/current:scale-x-100"
                     />
                   </Link>
                 </li>
@@ -112,9 +124,12 @@ export function HeroNavigation({ surface, menuOpen, onOpenMenu }: HeroNavigation
             )}
           </ul>
 
+          {/* (tight to its neighbours: the icon's own box gives it room, and the descriptor keeps its two lines) */}
+          {cart && <div className="ml-[max(1rem,calc(var(--u)*22))] flex">{cart}</div>}
+
           <Link
             href={searchLink.href}
-            className="ml-[max(1.5rem,calc(var(--u)*44))] inline-flex size-[max(2.5rem,calc(var(--u)*54))] shrink-0 items-center justify-center rounded-full border-[1.5px] border-white text-white transition-colors duration-300 ease-strike hover:bg-white hover:text-ink"
+            className={`${cart ? "ml-[max(0.75rem,calc(var(--u)*12))]" : "ml-[max(1.5rem,calc(var(--u)*44))]"} inline-flex size-[max(2.5rem,calc(var(--u)*54))] shrink-0 items-center justify-center rounded-full border-[1.5px] border-white text-white transition-colors duration-300 ease-strike hover:bg-white hover:text-ink`}
           >
             <span className="sr-only">{searchLink.label}</span>
             <Search aria-hidden className="size-[42%]" strokeWidth={2} />
@@ -127,6 +142,8 @@ export function HeroNavigation({ surface, menuOpen, onOpenMenu }: HeroNavigation
             className="ml-[max(1.25rem,calc(var(--u)*32))]"
           />
         </div>
+
+        {cart && <div className="ml-auto flex lg:hidden">{cart}</div>}
 
         <button
           type="button"

@@ -1327,3 +1327,47 @@ body {
     translate: 0 -0.2rem;
   }
 }
+
+/* ===========================================================================
+ * Shop (/shop)
+ * ========================================================================= */
+
+/* The shadcn-style colour names the clothing rail (components/ui/product-rail-gallery)
+   is written in, set to shadcn's light theme, as on the component's own page (the
+   shop's hero is that clean light stage). Its detail view opens on <body>, so they
+   are site-wide; nothing else on the site uses them. */
+@theme {
+  --color-background: #ffffff;
+  --color-foreground: #171717;
+  --color-muted-foreground: #737373;
+  --color-card: #ffffff;
+  --color-card-foreground: #171717;
+  --color-border: #e5e5e5;
+  --color-ring: #ec2338;
+}
+
+/* The two entrance helpers the rail uses (as in tw-animate-css). */
+@utility animate-in {
+  animation: shop-enter 150ms ease both;
+}
+@utility fade-in {
+  --shop-enter-opacity: 0;
+}
+
+@keyframes shop-enter {
+  from {
+    opacity: var(--shop-enter-opacity, 1);
+  }
+}
+
+/* The shop page's unit: 1 px of the client's shop mockup (drawn 1024 wide), on desktop. */
+@utility shop-unit {
+  --m: calc(100vw / 1024);
+}
+
+/* The cart's count, when something is added. */
+@keyframes cart-pop {
+  40% {
+    scale: 1.45;
+  }
+}

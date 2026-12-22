@@ -8,40 +8,42 @@ export interface NavItem {
 /**
  * Primary navigation (from the client's chapter-01 mockup).
  * TODO(links): placeholder anchors — point these at real routes as pages are built.
+ * The anchors start with "/" so they also lead back to the home page from other pages (/shop).
  * TODO(content): the dropdown entries are suggestions; confirm them with the client.
  */
 export const primaryNav: NavItem[] = [
-  { label: "Our Mission", href: "#our-mission" },
+  { label: "Our Mission", href: "/#our-mission" },
   {
     label: "Programmes",
-    href: "#programme",
+    href: "/#programme",
     // Programme strands (from the earlier chapter-02 copy).
     children: [
-      { label: "Muaythai Training", href: "#programme-muaythai" },
-      { label: "Education & English Classes", href: "#programme-education" },
-      { label: "Personal Development", href: "#programme-development" },
-      { label: "Teamwork & Leadership", href: "#programme-leadership" },
-      { label: "Life Skills", href: "#programme-life-skills" },
+      { label: "Muaythai Training", href: "/#programme-muaythai" },
+      { label: "Education & English Classes", href: "/#programme-education" },
+      { label: "Personal Development", href: "/#programme-development" },
+      { label: "Teamwork & Leadership", href: "/#programme-leadership" },
+      { label: "Life Skills", href: "/#programme-life-skills" },
     ],
   },
-  { label: "Impact", href: "#our-impact" },
-  { label: "Stories", href: "#stories" },
+  { label: "Impact", href: "/#our-impact" },
+  { label: "Stories", href: "/#stories" },
+  { label: "Shop", href: "/shop" },
   {
     label: "About Us",
-    href: "#about-us",
+    href: "/#about-us",
     children: [
-      { label: "Our Story", href: "#our-story" },
-      { label: "Our Team", href: "#our-team" },
-      { label: "Partners", href: "#partner" },
-      { label: "Contact", href: "#contact" },
+      { label: "Our Story", href: "/#our-story" },
+      { label: "Our Team", href: "/#our-team" },
+      { label: "Partners", href: "/#partner" },
+      { label: "Contact", href: "/#contact" },
     ],
   },
 ];
 
-export const supportCta: NavItem = { label: "Get Involved", href: "#get-involved" }; // TODO(links): /get-involved
+export const supportCta: NavItem = { label: "Get Involved", href: "/#get-involved" }; // TODO(links): /get-involved
 
 /** TODO(links): no site search yet. */
-export const searchLink: NavItem = { label: "Search", href: "#search" };
+export const searchLink: NavItem = { label: "Search", href: "/#search" };
 
 /**
  * Floating contact buttons (bottom-right on every page).
