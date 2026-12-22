@@ -18,6 +18,7 @@ import { REDUCED_MOTION, useMediaQuery } from "@/components/hero/HeroLife";
 import { Reveal, RevealScroll } from "@/components/ui/ScrollReveal";
 import { stories } from "@/data/stories";
 import { copyItem, easeStrike, ruleWipe } from "@/lib/animations";
+import { composited } from "@/lib/composited";
 import { StoryCard } from "./StoryCard";
 
 /*
@@ -37,19 +38,19 @@ import { StoryCard } from "./StoryCard";
 const settle = { duration: 0.9, ease: easeStrike };
 
 /** Lines rise from behind a mask. */
-const lineIn: Variants = {
+const lineIn: Variants = composited({
   enter: { y: "135%" },
   center: { y: "0%", transition: settle },
-};
+});
 /** Red rules draw from the left. */
-const drawX: Variants = {
+const drawX: Variants = composited({
   enter: { scaleX: 0 },
   center: { scaleX: 1, transition: { ...settle, duration: 1.1, delay: 0.2 } },
-};
-const pillIn: Variants = {
+});
+const pillIn: Variants = composited({
   enter: { opacity: 0, x: -24, skewX: -12 },
   center: { opacity: 1, x: 0, skewX: 0, transition: settle },
-};
+});
 
 /** When each group comes in on desktop: `t` 1 = the section has reached the top of the screen. */
 const CUE = { headline: 0.42, intro: 0.52, cards: [0.48, 0.58, 0.68], featured: 0.66, explore: 0.8 };

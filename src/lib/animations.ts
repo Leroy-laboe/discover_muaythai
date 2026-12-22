@@ -1,4 +1,5 @@
 import type { Transition, Variants } from "framer-motion";
+import { composited } from "./composited";
 
 /** Signature easing — fast attack, long controlled settle (like a strike recoiling). */
 export const easeStrike = [0.16, 1, 0.3, 1] as const;
@@ -41,7 +42,7 @@ export function wipeBand(e: number, width: number): string {
   return `polygon(${e + WIPE_LEAN - h}% 0%, ${e + WIPE_LEAN + h}% 0%, ${e - WIPE_LEAN + h}% 100%, ${e - WIPE_LEAN - h}% 100%)`;
 }
 
-export const slideVariants: Variants = {
+export const slideVariants: Variants = composited({
   enter: (dir: Direction) => ({ clipPath: wipeClip(dir, wipeFrom(dir)) }),
   center: (dir: Direction) => ({
     clipPath: wipeClip(dir, wipeTo(dir)),
@@ -49,7 +50,7 @@ export const slideVariants: Variants = {
   }),
   // Outgoing: stays fully lit and drifts away under the incoming chapter.
   exit: (dir: Direction) => ({ x: `${-dir * 4}%`, transition: { duration: WIPE_DURATION, ease: easeWipe } }),
-};
+});
 
 /** First slide as the page loads: no wipe (the copy still animates in). */
 export const slideIntroVariants: Variants = {
@@ -71,11 +72,11 @@ export const slideVariantsReduced: Variants = {
  * ------------------------------------------------------------------------- */
 
 /** Photo settles into place as it is revealed (no fade — it is wiped in at full strength). */
-export const mediaVariants: Variants = {
+export const mediaVariants: Variants = composited({
   enter: (dir: Direction) => ({ scale: 1.08, x: `${dir * 3}%` }),
   center: { scale: 1, x: "0%", transition: { duration: 1.4, ease: easeStrike } },
   exit: {},
-};
+});
 
 export const mediaVariantsReduced: Variants = {
   enter: {},
@@ -96,28 +97,28 @@ export const copyContainer: Variants = {
 };
 
 /** Headline lines rise from behind a mask (parent must be overflow-hidden). */
-export const headlineLine: Variants = {
+export const headlineLine: Variants = composited({
   enter: { y: "105%" },
   center: { y: "0%", transition: { duration: 0.8, ease: easeStrike } },
   exit: {},
-};
+});
 
 /** Brush lettering is "painted" on left → right, with a slight overshoot in scale. */
-export const brushPaint: Variants = {
+export const brushPaint: Variants = composited({
   enter: { clipPath: "inset(-30% 102% -30% -10%)", scale: 1.04 },
   center: {
     clipPath: "inset(-30% -10% -30% -10%)",
     scale: 1,
     transition: {
       clipPath: { duration: 0.6, ease: [0.65, 0, 0.35, 1], delay: 0.1 },
-      scale: { duration: 1, ease: easeStrike, delay: 0.1 },
+      transform: { duration: 1, ease: easeStrike, delay: 0.1 },
     },
   },
   exit: {},
-};
+});
 
 /** Artwork line rises into view from its baseline. */
-export const artRise: Variants = {
+export const artRise: Variants = composited({
   enter: { clipPath: "inset(100% -10% -10% -10%)", y: "6%" },
   center: {
     clipPath: "inset(-10% -10% -10% -10%)",
@@ -125,20 +126,20 @@ export const artRise: Variants = {
     transition: { duration: 0.75, ease: easeStrike },
   },
   exit: {},
-};
+});
 
-export const copyItem: Variants = {
+export const copyItem: Variants = composited({
   enter: (dir: Direction) => ({ opacity: 0, y: 18, x: dir * 12 }),
   center: { opacity: 1, y: 0, x: 0, transition: { duration: 0.65, ease: easeStrike } },
   exit: {},
-};
+});
 
 /** Red rule draws in from the left. */
-export const ruleDraw: Variants = {
+export const ruleDraw: Variants = composited({
   enter: { scaleX: 0 },
   center: { scaleX: 1, transition: { duration: 0.9, ease: easeStrike, delay: 0.15 } },
   exit: {},
-};
+});
 
 /** The eyebrow's chevron underline is uncovered from the left (scaling it would squash the chevrons). */
 export const ruleWipe: Variants = {
@@ -194,7 +195,7 @@ export const mobileMenuPanel: Variants = {
   },
 };
 
-export const mobileMenuItem: Variants = {
+export const mobileMenuItem: Variants = composited({
   closed: { opacity: 0, y: 24 },
   open: { opacity: 1, y: 0, transition: { duration: 0.6, ease: easeStrike } },
-};
+});

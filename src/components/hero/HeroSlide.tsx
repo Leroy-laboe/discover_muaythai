@@ -54,8 +54,8 @@ export function HeroSlide({
   onPickPhoto,
 }: HeroSlideProps) {
   // The outgoing chapter stays mounted under the incoming one; it must not catch clicks.
-  // Solid backdrop: each slide is its own isolated layer (the wipe clips it), so it
-  // needs one for the film grain's overlay blend to look the same everywhere. Paper
+  // Solid backdrop: each slide is its own isolated layer (the wipe clips it), so
+  // the one before it must not show through. Paper
   // design: the copy sits on paper on phones; desktop shows ink through the tears.
   const isPresent = useIsPresent();
   const paper = slide.design === "paper";

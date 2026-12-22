@@ -9,21 +9,22 @@ import { useMediaQuery } from "@/components/hero/HeroLife";
 import { Reveal } from "@/components/ui/ScrollReveal";
 import { reach, type Engagement } from "@/data/reach";
 import { copyItem, easeStrike } from "@/lib/animations";
+import { composited } from "@/lib/composited";
 
 const settle = { duration: 0.9, ease: easeStrike };
 
-const cardIn: Variants = {
+const cardIn: Variants = composited({
   enter: { opacity: 0, y: 46 },
   center: { opacity: 1, y: 0, transition: settle },
-};
-const photoIn: Variants = {
+});
+const photoIn: Variants = composited({
   enter: { scale: 1.16 },
   center: { scale: 1, transition: { ...settle, duration: 1.4 } },
-};
-const ruleIn: Variants = {
+});
+const ruleIn: Variants = composited({
   enter: { scaleX: 0 },
   center: { scaleX: 1, transition: { ...settle, duration: 1.1, delay: 0.2 } },
-};
+});
 
 /** Desktop: one card's step along the row, in mockup px (467 wide, 21 apart). */
 const STEP = 488;

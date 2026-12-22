@@ -5,7 +5,7 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   images: {
-    // 90 is used for hero photography (grain + grade expose compression artefacts).
+    // 90 is used for hero photography (the grade exposes compression artefacts).
     qualities: [75, 90],
   },
   turbopack: {

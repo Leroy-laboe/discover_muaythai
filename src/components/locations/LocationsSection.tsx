@@ -17,6 +17,7 @@ import { REDUCED_MOTION, useMediaQuery } from "@/components/hero/HeroLife";
 import { CountUp, Reveal, RevealScroll } from "@/components/ui/ScrollReveal";
 import { locations, type Stat } from "@/data/locations";
 import { copyItem, easeStrike, ruleDraw, ruleWipe } from "@/lib/animations";
+import { composited } from "@/lib/composited";
 import { LocationCard } from "./LocationCard";
 import { MalaysiaMap } from "./MalaysiaMap";
 import { GlassButton } from "@/components/ui/GlassButton";
@@ -32,26 +33,26 @@ import { GlassButton } from "@/components/ui/GlassButton";
 
 const settle = { duration: 0.9, ease: easeStrike };
 
-const lineIn: Variants = {
+const lineIn: Variants = composited({
   enter: { y: "135%" },
   center: { y: "0%", transition: settle },
-};
-const bandIn: Variants = {
+});
+const bandIn: Variants = composited({
   enter: { opacity: 0, y: 40, scale: 0.98 },
   center: { opacity: 1, y: 0, scale: 1, transition: { ...settle, duration: 1, staggerChildren: 0.08, delayChildren: 0.2 } },
-};
-const tileIn: Variants = {
+});
+const tileIn: Variants = composited({
   enter: { opacity: 0, scale: 0.55, rotate: -12 },
   center: { opacity: 1, scale: 1, rotate: 0, transition: { type: "spring", stiffness: 260, damping: 16 } },
-};
-const dividerIn: Variants = {
+});
+const dividerIn: Variants = composited({
   enter: { scaleY: 0 },
   center: { scaleY: 1, transition: { ...settle, delay: 0.1 } },
-};
-const iconIn: Variants = {
+});
+const iconIn: Variants = composited({
   enter: { opacity: 0, scale: 0.6 },
   center: { opacity: 1, scale: 1, transition: { type: "spring", stiffness: 320, damping: 18 } },
-};
+});
 
 /** When each group comes in on desktop: `t` 1 = the section's foot has reached the foot of the screen (its top the top, if it is one screen tall). */
 const CUE = {

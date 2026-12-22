@@ -75,6 +75,15 @@ html {
   }
 }
 
+/* Out of view (RestOffScreen): what loops there waits. */
+[data-away],
+[data-away]::after,
+[data-away] *,
+[data-away] *::before,
+[data-away] *::after {
+  animation-play-state: paused !important;
+}
+
 /* Links to a section glide there (matched by data-scroll-behavior on <html>). */
 @media (prefers-reduced-motion: no-preference) {
   html {
@@ -191,14 +200,6 @@ body {
     position: absolute;
     inset: 0;
   }
-}
-
-/* Film grain texture (pre-rendered, see README → Performance) — keeps the
-   photograph cinematic and hides upscaling softness. Blend (overlay) and
-   strength are set on its wrapper. */
-@utility hero-grain-texture {
-  background-image: url("/images/textures/grain.webp");
-  background-size: 220px 220px;
 }
 
 /* Placeholder hatch for photography that has not been supplied yet. */
@@ -405,16 +406,6 @@ body {
   }
 }
 
-/* Film grain re-rolls a few times a second, like real film. */
-@keyframes hero-grain-shift {
-  0% { transform: translate(0, 0); }
-  20% { transform: translate(-4%, 3%); }
-  40% { transform: translate(3%, -4%); }
-  60% { transform: translate(-3%, -2%); }
-  80% { transform: translate(4%, 4%); }
-  100% { transform: translate(0, 0); }
-}
-
 @utility hero-particle {
   animation: hero-float linear infinite;
 }
@@ -434,13 +425,7 @@ body {
   }
 }
 
-@utility hero-grain-live {
-  [data-ready="true"] & {
-    animation: hero-grain-shift 0.9s steps(1) infinite;
-  }
-}
-
-/* Textures and grain stay out of the first paint, then fade in once the page has loaded. */
+/* Textures stay out of the first paint, then fade in once the page has loaded. */
 .hero-deferred {
   transition: opacity 1.2s ease;
 }

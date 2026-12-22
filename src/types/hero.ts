@@ -158,8 +158,6 @@ export interface HeroOverlay {
   texture: { side: "left" | "right"; opacity: number } | null;
   /** Subtle red atmospheric glow. `null` to disable. */
   glow: { x: string; y: string; size: string; opacity: number } | null;
-  /** Film grain texture over the photograph. */
-  grain: boolean;
   /** Glowing neon arcs around the people (neon design, desktop only). */
   arcs?: HeroArc[];
 }

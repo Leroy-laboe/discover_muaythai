@@ -5,6 +5,7 @@ import Image from "next/image";
 import { m, type Variants } from "framer-motion";
 import { locations, type MapTag } from "@/data/locations";
 import { easeStrike } from "@/lib/animations";
+import { composited } from "@/lib/composited";
 import { MapPinMark, PlaceIcon } from "./PlaceIcon";
 
 /*
@@ -21,26 +22,26 @@ const BH = map.borneo.box[1] + map.borneo.box[3] - BY;
 
 const pct = (v: number, of: number) => `${(v / of) * 100}%`;
 
-const ringIn: Variants = {
+const ringIn: Variants = composited({
   enter: { opacity: 0, scale: 0.7 },
   center: { opacity: 1, scale: 1, transition: { duration: 1.4, ease: easeStrike } },
-};
-const landIn: Variants = {
+});
+const landIn: Variants = composited({
   enter: { opacity: 0, scale: 0.9, y: 24 },
   center: { opacity: 1, scale: 1, y: 0, transition: { duration: 1.2, ease: easeStrike } },
-};
+});
 const tagIn: Variants = {
   enter: {},
   center: { transition: { staggerChildren: 0.1, delayChildren: 0.25 } },
 };
-const pinIn: Variants = {
+const pinIn: Variants = composited({
   enter: { opacity: 0, y: "-70%", scale: 0.6 },
   center: { opacity: 1, y: "0%", scale: 1, transition: { type: "spring", stiffness: 420, damping: 18 } },
-};
-const pillIn: Variants = {
+});
+const pillIn: Variants = composited({
   enter: { opacity: 0, x: -14 },
   center: { opacity: 1, x: 0, transition: { duration: 0.7, ease: easeStrike } },
-};
+});
 
 export function MalaysiaMap() {
   return (

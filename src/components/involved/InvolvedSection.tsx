@@ -16,6 +16,7 @@ import { REDUCED_MOTION, useMediaQuery } from "@/components/hero/HeroLife";
 import { Reveal, RevealScroll } from "@/components/ui/ScrollReveal";
 import { involved } from "@/data/involved";
 import { copyItem, easeStrike, ruleWipe } from "@/lib/animations";
+import { composited } from "@/lib/composited";
 import { InvolvedIcon } from "./InvolvedIcon";
 import { WayCard } from "./WayCard";
 
@@ -30,26 +31,26 @@ import { WayCard } from "./WayCard";
 
 const settle = { duration: 0.9, ease: easeStrike };
 
-const lineIn: Variants = {
+const lineIn: Variants = composited({
   enter: { y: "135%" },
   center: { y: "0%", transition: settle },
-};
-const stripIn: Variants = {
+});
+const stripIn: Variants = composited({
   enter: { opacity: 0, y: 36 },
   center: { opacity: 1, y: 0, transition: { ...settle, duration: 1, staggerChildren: 0.06, delayChildren: 0.15 } },
-};
-const dividerIn: Variants = {
+});
+const dividerIn: Variants = composited({
   enter: { scaleY: 0 },
   center: { scaleY: 1, transition: settle },
-};
-const groupIn: Variants = {
+});
+const groupIn: Variants = composited({
   enter: { opacity: 0, y: 12 },
   center: { opacity: 1, y: 0, transition: { duration: 0.6, ease: easeStrike } },
-};
-const iconIn: Variants = {
+});
+const iconIn: Variants = composited({
   enter: { opacity: 0, scale: 0.6 },
   center: { opacity: 1, scale: 1, transition: { type: "spring", stiffness: 320, damping: 18 } },
-};
+});
 
 /** When each group comes in on desktop: `t` 1 = the section's foot has reached the foot of the screen (its top the top, if it is one screen tall). */
 const CUE = {

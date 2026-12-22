@@ -73,8 +73,9 @@ export function Reveal({ at, children, className }: RevealProps) {
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) setShown(true);
-        // Back below the fold (leaving at the top, it stays in).
-        else setShown(entry.boundingClientRect.top < 0);
+        // Back below the fold (leaving at the top, it stays in). Not when its whole
+        // section is being skipped (RestOffScreen): it has no place then.
+        else if (el.checkVisibility?.({ contentVisibilityAuto: true }) !== false) setShown(entry.boundingClientRect.top < 0);
       },
       { rootMargin: "0px 0px -14% 0px" },
     );

@@ -6,35 +6,36 @@ import Link from "next/link";
 import { m, type Variants } from "framer-motion";
 import type { Way } from "@/data/involved";
 import { copyItem, easeStrike } from "@/lib/animations";
+import { composited } from "@/lib/composited";
 import { InvolvedIcon } from "./InvolvedIcon";
 import { ButtonArrow, buttonClass } from "@/components/ui/GlassButton";
 
 const settle = { duration: 0.9, ease: easeStrike };
 
-const cardIn: Variants = {
+const cardIn: Variants = composited({
   enter: { opacity: 0, y: 56 },
   center: { opacity: 1, y: 0, transition: { ...settle, duration: 1, staggerChildren: 0.06, delayChildren: 0.2 } },
-};
-const photoIn: Variants = {
+});
+const photoIn: Variants = composited({
   enter: { scale: 1.16 },
   center: { scale: 1, transition: { ...settle, duration: 1.4 } },
-};
-const tileIn: Variants = {
+});
+const tileIn: Variants = composited({
   enter: { opacity: 0, scale: 0.55, rotate: -12 },
   center: { opacity: 1, scale: 1, rotate: 0, transition: { type: "spring", stiffness: 260, damping: 16 } },
-};
+});
 const featuresIn: Variants = {
   enter: {},
   center: { transition: { staggerChildren: 0.07 } },
 };
-const featureIn: Variants = {
+const featureIn: Variants = composited({
   enter: { opacity: 0, y: 10 },
   center: { opacity: 1, y: 0, transition: { duration: 0.6, ease: easeStrike } },
-};
-const buttonIn: Variants = {
+});
+const buttonIn: Variants = composited({
   enter: { opacity: 0, scale: 0.9, y: 14 },
   center: { opacity: 1, scale: 1, y: 0, transition: { type: "spring", stiffness: 300, damping: 22 } },
-};
+});
 
 /**
  * One way to get involved: its photo with a wave under it, an icon tile, the

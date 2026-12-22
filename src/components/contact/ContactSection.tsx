@@ -20,6 +20,7 @@ import { Reveal, RevealScroll } from "@/components/ui/ScrollReveal";
 import { contact, footer } from "@/data/contact";
 import { brand } from "@/data/navigation";
 import { copyItem, easeStrike, ruleWipe } from "@/lib/animations";
+import { composited } from "@/lib/composited";
 import { ActionGlyph, SocialIcon } from "./ContactIcons";
 import { ButtonArrow, buttonClass } from "@/components/ui/GlassButton";
 
@@ -36,38 +37,38 @@ import { ButtonArrow, buttonClass } from "@/components/ui/GlassButton";
 
 const settle = { duration: 0.9, ease: easeStrike };
 
-const lineIn: Variants = {
+const lineIn: Variants = composited({
   enter: { y: "135%" },
   center: { y: "0%", transition: settle },
-};
-const photoIn: Variants = {
+});
+const photoIn: Variants = composited({
   enter: { opacity: 0, y: 40, scale: 0.96 },
   center: { opacity: 1, y: 0, scale: 1, transition: { ...settle, duration: 1.2 } },
-};
+});
 const actionsIn: Variants = {
   enter: {},
   center: { transition: { staggerChildren: 0.09 } },
 };
-const actionIn: Variants = {
+const actionIn: Variants = composited({
   enter: { opacity: 0, x: 40 },
   center: { opacity: 1, x: 0, transition: settle },
-};
-const ruleDown: Variants = {
+});
+const ruleDown: Variants = composited({
   enter: { scaleY: 0 },
   center: { scaleY: 1, transition: { ...settle, duration: 1.1 } },
-};
+});
 const columnIn: Variants = {
   enter: {},
   center: { transition: { staggerChildren: 0.05, delayChildren: 0.05 } },
 };
-const itemIn: Variants = {
+const itemIn: Variants = composited({
   enter: { opacity: 0, y: 14 },
   center: { opacity: 1, y: 0, transition: { duration: 0.6, ease: easeStrike } },
-};
-const popIn: Variants = {
+});
+const popIn: Variants = composited({
   enter: { opacity: 0, scale: 0.6 },
   center: { opacity: 1, scale: 1, transition: { type: "spring", stiffness: 300, damping: 18 } },
-};
+});
 
 /** When each group comes in on desktop: `t` 1 = the section's foot has reached the foot of the screen (its top the top, if it is one screen tall). */
 const CUE = {
@@ -398,10 +399,10 @@ export function ContactSection() {
   );
 }
 
-const ruleWipeX: Variants = {
+const ruleWipeX: Variants = composited({
   enter: { scaleX: 0 },
   center: { scaleX: 1, transition: { ...settle, duration: 1.2 } },
-};
+});
 
 /** A footer column's heading: a red slash and the words in white italics. */
 function ColumnHeading({ id, children }: { id: string; children: ReactNode }) {

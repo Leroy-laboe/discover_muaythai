@@ -15,6 +15,7 @@ import { ChevronUnderline } from "@/components/hero/ChevronUnderline";
 import { REDUCED_MOTION, useMediaQuery } from "@/components/hero/HeroLife";
 import { impact, type ImpactFigure } from "@/data/impact";
 import { copyItem, easeStrike, ruleWipe } from "@/lib/animations";
+import { composited } from "@/lib/composited";
 import { ImpactFrame } from "./ImpactFrame";
 import { LineIcon, type LineIconName } from "@/components/ui/LineIcon";
 import { CountUp, Reveal, RevealScroll } from "@/components/ui/ScrollReveal";
@@ -30,23 +31,23 @@ import { GlassButton } from "@/components/ui/GlassButton";
 const settle = { duration: 0.9, ease: easeStrike };
 
 /** Headline lines rise from behind a mask (the extra clears the mask's room for descenders). */
-const lineIn: Variants = {
+const lineIn: Variants = composited({
   enter: { y: "135%" },
   center: { y: "0%", transition: settle },
-};
+});
 /** The big figure drives in from the right, leaning, and stands up straight. */
-const strikeIn: Variants = {
+const strikeIn: Variants = composited({
   enter: { opacity: 0, x: 90, skewX: -14 },
   center: { opacity: 1, x: 0, skewX: 0, transition: settle },
-};
-const slideIn: Variants = {
+});
+const slideIn: Variants = composited({
   enter: { opacity: 0, x: 36 },
   center: { opacity: 1, x: 0, transition: settle },
-};
-const tileIn: Variants = {
+});
+const tileIn: Variants = composited({
   enter: { opacity: 0, scale: 0.6, rotate: -10 },
   center: { opacity: 1, scale: 1, rotate: 0, transition: { ...settle, duration: 0.8 } },
-};
+});
 const strokeIn: Variants = {
   enter: { pathLength: 0, opacity: 0 },
   center: {
@@ -58,18 +59,18 @@ const strokeIn: Variants = {
     },
   },
 };
-const drawX: Variants = {
+const drawX: Variants = composited({
   enter: { scaleX: 0 },
   center: { scaleX: 1, transition: { ...settle, duration: 1.1 } },
-};
-const cardIn: Variants = {
+});
+const cardIn: Variants = composited({
   enter: { opacity: 0, y: 28 },
   center: { opacity: 1, y: 0, transition: { ...settle, staggerChildren: 0.08, delayChildren: 0.1 } },
-};
-const drawY: Variants = {
+});
+const drawY: Variants = composited({
   enter: { scaleY: 0 },
   center: { scaleY: 1, transition: { ...settle, delay: 0.15 } },
-};
+});
 
 /** When each group comes in on desktop (in `t`, see ScrollReveal): all in by the time the section fills the screen. */
 const CUE = { copy: 0.35, lead: 0.55, figures: 0.7, last: 0.82 };

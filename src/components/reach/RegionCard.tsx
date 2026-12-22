@@ -7,6 +7,7 @@ import { m, type Variants } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import type { Region } from "@/data/reach";
 import { easeStrike } from "@/lib/animations";
+import { composited } from "@/lib/composited";
 
 const settle = { duration: 0.8, ease: easeStrike };
 
@@ -16,14 +17,14 @@ const pointerIn: Variants = {
   center: { pathLength: 1, opacity: 1, transition: { pathLength: settle, opacity: { duration: 0.15 } } },
 };
 /** …and the card opens there. */
-const cardIn: Variants = {
+const cardIn: Variants = composited({
   enter: { opacity: 0, scale: 0.9, y: 14 },
   center: { opacity: 1, scale: 1, y: 0, transition: { ...settle, delay: 0.3 } },
-};
-const photoIn: Variants = {
+});
+const photoIn: Variants = composited({
   enter: { scale: 1.18 },
   center: { scale: 1, transition: { ...settle, duration: 1.4, delay: 0.3 } },
-};
+});
 
 /*
  * A region on the map: a callout card (desktop: where the mockup has it,

@@ -1,7 +1,7 @@
 import type { HeadlineArtwork, HeroImage } from "@/types/hero";
 import { frameOf } from "./heroFrame";
 
-/** Photos: the film grain and grade hide JPEG/WebP artefacts, so 75 looks the same as 90 at ~half the bytes. */
+/** Photos: the grade hides JPEG/WebP artefacts, so 75 looks the same as 90 at ~half the bytes. */
 export const PHOTO_QUALITY = 75;
 
 /**

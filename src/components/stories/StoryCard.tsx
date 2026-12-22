@@ -7,18 +7,19 @@ import { ArrowRight } from "lucide-react";
 import { LineIcon } from "@/components/ui/LineIcon";
 import type { StoryCard as StoryCardData } from "@/data/stories";
 import { copyItem, easeStrike } from "@/lib/animations";
+import { composited } from "@/lib/composited";
 
 const settle = { duration: 0.9, ease: easeStrike };
 
 /** The photo is uncovered from the right as it slides home, settling from a close-up. */
-const photoIn: Variants = {
+const photoIn: Variants = composited({
   enter: { clipPath: "inset(0% 0% 0% 100% round 9%)", x: 40 },
   center: { clipPath: "inset(0% 0% 0% 0% round 9%)", x: 0, transition: settle },
-};
-const photoZoom: Variants = {
+});
+const photoZoom: Variants = composited({
   enter: { scale: 1.25 },
   center: { scale: 1, transition: { ...settle, duration: 1.3 } },
-};
+});
 const strokeIn: Variants = {
   enter: { pathLength: 0, opacity: 0 },
   center: {
@@ -27,14 +28,14 @@ const strokeIn: Variants = {
     transition: { pathLength: { ...settle, delay: 0.2 }, opacity: { duration: 0.1, delay: 0.2 } },
   },
 };
-const ruleIn: Variants = {
+const ruleIn: Variants = composited({
   enter: { scaleX: 0 },
   center: { scaleX: 1, transition: { ...settle, duration: 1.2 } },
-};
-const arrowIn: Variants = {
+});
+const arrowIn: Variants = composited({
   enter: { opacity: 0, x: -14 },
   center: { opacity: 1, x: 0, transition: { ...settle, delay: 0.3 } },
-};
+});
 
 /*
  * Desktop placement inside the card, in mockup px (set per card in

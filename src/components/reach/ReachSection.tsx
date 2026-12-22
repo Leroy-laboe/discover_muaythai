@@ -18,6 +18,7 @@ import { GlassButton, GlassPlayButton } from "@/components/ui/GlassButton";
 import { CountUp, Reveal, RevealScroll } from "@/components/ui/ScrollReveal";
 import { reach } from "@/data/reach";
 import { copyItem, easeStrike, ruleWipe } from "@/lib/animations";
+import { composited } from "@/lib/composited";
 import { RecentEngagements } from "./RecentEngagements";
 import { RegionCard } from "./RegionCard";
 
@@ -31,10 +32,10 @@ import { RegionCard } from "./RegionCard";
 
 const settle = { duration: 0.9, ease: easeStrike };
 
-const lineIn: Variants = {
+const lineIn: Variants = composited({
   enter: { y: "135%" },
   center: { y: "0%", transition: settle },
-};
+});
 const strokeIn: Variants = {
   enter: { pathLength: 0, opacity: 0 },
   center: {
@@ -43,23 +44,23 @@ const strokeIn: Variants = {
     transition: { pathLength: { ...settle, duration: 1.1, delay: 0.1 }, opacity: { duration: 0.1, delay: 0.1 } },
   },
 };
-const dividerIn: Variants = {
+const dividerIn: Variants = composited({
   enter: { scaleY: 0 },
   center: { scaleY: 1, transition: { ...settle, delay: 0.3 } },
-};
+});
 /** The peninsula rises into place; Borneo lights up after it. */
-const peninsulaIn: Variants = {
+const peninsulaIn: Variants = composited({
   enter: { opacity: 0, y: 30 },
   center: { opacity: 1, y: 0, transition: { ...settle, duration: 1.2 } },
-};
-const borneoIn: Variants = {
+});
+const borneoIn: Variants = composited({
   enter: { opacity: 0, scale: 0.92, y: 24 },
   center: { opacity: 1, scale: 1, y: 0, transition: { ...settle, duration: 1.3, delay: 0.35 } },
-};
-const pinIn: Variants = {
+});
+const pinIn: Variants = composited({
   enter: { opacity: 0, scale: 0 },
   center: (i: number) => ({ opacity: 1, scale: 1, transition: { type: "spring", stiffness: 320, damping: 16, delay: 0.9 + i * 0.25 } }),
-};
+});
 
 /** When each group comes in on desktop: `t` 1 = the section's foot has reached the foot of the screen (its top the top, if it is one screen tall). */
 const CUE = {
@@ -212,6 +213,7 @@ export function ReachSection() {
                   </m.div>
                   {reach.regions.map((region, i) => (
                     <span
+                      data-loops
                       key={region.name}
                       aria-hidden
                       className="absolute -ml-3 -mt-3 block size-6 lg:-ml-[calc(var(--u)*14)] lg:-mt-[calc(var(--u)*14)] lg:size-[calc(var(--u)*28)]"

@@ -1,16 +1,24 @@
 "use client";
 
-import { m, type MotionValue } from "framer-motion";
+import { useEffect, useRef } from "react";
+import type { MotionValue } from "framer-motion";
 import type { HeroSlide, HeroSurface } from "@/types/hero";
+
+export interface SlideTimer {
+  /** 0 → 1: how much of the current slide's time has passed. */
+  progress: MotionValue<number>;
+  /** The time is running, out of `duration` ms. */
+  running: boolean;
+  duration: number;
+  /** Show the current bar full (the slideshow was stopped by hand). */
+  full: boolean;
+}
 
 interface HeroProgressProps {
   surface: HeroSurface;
   slides: HeroSlide[];
   index: number;
-  /** 0 → 1: how much of the current slide's time has passed. */
-  progress: MotionValue<number>;
-  /** Show the current bar full (the slideshow was stopped by hand). */
-  full: boolean;
+  timer: SlideTimer;
   onSelect: (index: number) => void;
 }
 
@@ -25,8 +33,7 @@ export function HeroProgress({
   surface,
   slides,
   index,
-  progress,
-  full,
+  timer,
   onSelect,
 }: HeroProgressProps) {
   const paper = surface === "paper";
@@ -72,12 +79,7 @@ export function HeroProgress({
                         : "bg-white/30 group-hover/tab:bg-white/55"
                   }`}
                 >
-                  {active && (
-                    <m.span
-                      className="block size-full origin-left bg-[#f20009]"
-                      style={{ scaleX: full ? 1 : progress }}
-                    />
-                  )}
+                  {active && <Fill {...timer} />}
                 </span>
               </button>
             </li>
@@ -86,4 +88,28 @@ export function HeroProgress({
       </ol>
     </div>
   );
+}
+
+/**
+ * The red in the current bar. While the time runs it is one animation from here to
+ * full, which the browser plays by itself without redrawing the page.
+ */
+function Fill({ progress, running, duration, full }: SlideTimer) {
+  const bar = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    const el = bar.current;
+    if (!el) return;
+    const scale = (v: number) => `scaleX(${v})`;
+    const place = (v: number) => {
+      el.style.transform = scale(v);
+    };
+    const from = full ? 1 : Math.min(progress.get(), 1);
+    place(from);
+    if (full) return;
+    // A gallery photo chosen by hand moves it.
+    if (!running) return progress.on("change", place);
+    const fill = el.animate({ transform: [scale(from), scale(1)] }, { duration: (1 - from) * duration, fill: "forwards" });
+    return () => fill.cancel();
+  }, [progress, running, duration, full]);
+  return <span ref={bar} className="block size-full origin-left bg-[#f20009]" style={{ transform: "scaleX(0)" }} />;
 }

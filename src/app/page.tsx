@@ -6,6 +6,7 @@ import { LocationsSection } from "@/components/locations/LocationsSection";
 import { NewsSection } from "@/components/news/NewsSection";
 import { PartnersSection } from "@/components/partners/PartnersSection";
 import { FloatingContact } from "@/components/ui/FloatingContact";
+import { RestOffScreen } from "@/components/ui/RestOffScreen";
 import { ProgrammesSection } from "@/components/programmes/ProgrammesSection";
 import { ReachSection } from "@/components/reach/ReachSection";
 import { StoriesSection } from "@/components/stories/StoriesSection";
@@ -28,6 +29,7 @@ export default function Home() {
         <InvolvedSection />
         <ContactSection />
       </main>
+      <RestOffScreen />
       <FloatingContact />
     </>
   );

@@ -76,7 +76,7 @@ export function HeroSection({ slides }: HeroSectionProps) {
   // on. Reached by hand, with autoplay stopped, it plays through them once and stays.
   const galleryRuns = (i: number) =>
     steered && !playing && !userPaused && !still && Boolean(slides[i]?.gallery);
-  // Ambient CSS effects (grain, breathing glow, textures) switch on once the page
+  // Ambient CSS effects (breathing glow, textures) switch on once the page
   // has loaded. Set on the DOM directly so the switch doesn't re-render the hero
   // (the JSX value below never changes, so React leaves the attribute alone).
   useEffect(
@@ -107,7 +107,7 @@ export function HeroSection({ slides }: HeroSectionProps) {
     [frozen, still, px, py],
   );
 
-  const { index, direction, step, progress, goTo, next, prev } = useCarousel({
+  const { index, direction, step, progress, running, duration, goTo, next, prev } = useCarousel({
     count: slides.length,
     durationFor: (i) => slides[i]?.durationMs ?? HERO_AUTOPLAY_MS,
     modeFor: (i) => {
@@ -270,8 +270,7 @@ export function HeroSection({ slides }: HeroSectionProps) {
               slides={slides}
               index={index}
               playing={playing}
-              progress={progress}
-              progressFull={progressFull}
+              timer={{ progress, running, duration, full: progressFull }}
               onPrev={() => interact(prev)}
               onNext={() => interact(next)}
               onSelect={(i) => interact(() => goTo(i))}

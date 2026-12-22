@@ -14,7 +14,7 @@ import type { HeroImage } from "@/types/hero";
 
 /**
  * Ambient "life" for the hero: slow camera moves on the photographs, pointer
- * parallax, floating particles, breathing light and living film grain.
+ * parallax, floating particles and breathing light.
  *
  * Ambient effects start only once the page has loaded (usePageReady), so they
  * never compete with the first paint.

@@ -195,12 +195,16 @@ The script reads the headline copy from `src/data/heroSlides.ts`, so **re-run it
 
 The hero is built to stay smooth on mid-range phones:
 
-- The ambient effects (particles, film grain, breathing glow, red texture) switch on only after the page has loaded, so they never slow the first paint.
+- The ambient effects (particles, breathing glow, red texture) switch on only after the page has loaded, so they never slow the first paint.
 - The camera move on each photo runs on the graphics chip (a Web Animation), not in JavaScript on every frame.
-- The film grain and red brush texture are pre-rendered images in `public/images/textures/`, not noise generated in the browser. The red texture is two layers (soft drag marks plus fine grit) to keep it small: 54 KB instead of 300 KB. Chapter 02's paint is about 150 KB on desktop and 25 KB on phones. It loads with the slide before it, and each device fetches only its own files.
+- The red brush texture is a pre-rendered image in `public/images/textures/`, not noise generated in the browser. It is two layers (soft drag marks plus fine grit) to keep it small: 54 KB instead of 300 KB. Chapter 02's paint is about 150 KB on desktop and 25 KB on phones. It loads with the slide before it, and each device fetches only its own files.
+- **Nothing runs on every frame.** The slideshow's timer looks at the clock ten times a second, and only while the hero is in view; its red bar is one animation (`useCarousel.ts`, `HeroProgress.tsx`). A per-frame loop keeps the browser redrawing the whole page for as long as it is open.
+- **Entrances run on the graphics chip.** Wrap every set of variants that moves something (`x`, `y`, `scale`…) in `composited()` (`src/lib/composited.ts`). Left out, the library works the move out in JavaScript on every frame.
+- **What is out of view rests** (`RestOffScreen.tsx`): the browser skips far-away sections, which keep their measured height, and looping animations there stop. A looping element that isn't an icon button needs `data-loops` to stop in the unseen part of a swiped row.
+- **No full-screen blends or blurs over moving pictures.** The hero once had a film grain (`mix-blend-overlay`): it changed colours by about 2 shades in 255 and took a third of the frames. The top bar is nearly solid instead of blurred for the same reason.
 - Phones show half the particles.
 - The animation library loads only the features the hero uses.
-- Photos are served at quality 75. The grain and colour grade hide any compression.
+- Photos are served at quality 75. The colour grade hides any compression.
 
 Measured with Lighthouse on a production build (median of 3 runs): desktop scores about 85 for performance and mobile about 65, with 100 for accessibility, best practices and SEO. The photo appears in under a second on a normal connection. The remaining mobile cost is the JavaScript start-up of React and the animation library.
 

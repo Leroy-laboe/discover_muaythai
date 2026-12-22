@@ -12,13 +12,13 @@ interface HeroAtmosphereProps {
   overlay: HeroOverlay;
   variants: Variants;
   direction: Direction;
-  /** Rendered beneath the photograph (texture) or above it (glow, grain). */
+  /** Rendered beneath the photograph (texture) or above it (glow). */
   layer: "under" | "over";
 }
 
 /**
  * Atmosphere for the dark copy side: red dry-brush grunge along the edge
- * (under the photo), a smoky red glow and film grain (over everything).
+ * (under the photo) and a smoky red glow (over everything).
  * No blur and no photo duplication — the photograph itself stays untouched.
  */
 export function HeroAtmosphere({
@@ -27,7 +27,7 @@ export function HeroAtmosphere({
   direction,
   layer,
 }: HeroAtmosphereProps) {
-  const { texture, glow, grain } = overlay;
+  const { texture, glow } = overlay;
   const { px, py } = useHeroLife();
   // Light follows the pointer a little.
   const glowX = useTransform(px, (v) => v * 28);
@@ -76,14 +76,6 @@ export function HeroAtmosphere({
             />
           </m.div>
         </m.div>
-      )}
-      {grain && (
-        <div
-          aria-hidden
-          className="hero-deferred pointer-events-none absolute inset-0 z-[4] overflow-hidden opacity-[0.16] mix-blend-overlay"
-        >
-          <div className="hero-grain-texture hero-grain-live hero-life absolute -inset-[10%]" />
-        </div>
       )}
     </>
   );

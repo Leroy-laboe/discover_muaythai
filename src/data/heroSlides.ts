@@ -143,7 +143,6 @@ export const heroSlides: HeroSlide[] = [
       bottomShade: 0.7,
       texture: null,
       glow: null,
-      grain: true,
       // Traced from the mockup and mapped into this photo's pixels: one arc over the group's
       // heads, starting behind the headline; one sweeping up to the right edge.
       arcs: [
@@ -206,7 +205,6 @@ export const heroSlides: HeroSlide[] = [
       bottomShade: 0,
       texture: null,
       glow: null,
-      grain: true,
     },
   },
   {
@@ -263,7 +261,6 @@ export const heroSlides: HeroSlide[] = [
       bottomShade: 0.35,
       texture: null,
       glow: null,
-      grain: true,
       // No arcs: the client had the mockup's glowing lines removed.
     },
     // 3 seconds for each of the three photos.
@@ -315,7 +312,7 @@ export const heroSlides: HeroSlide[] = [
       focal: { mobile: "44% 50%", desktop: "60% 30%" },
       grade: "contrast(1.04) saturate(1.1) brightness(1.06)",
     },
-    // Clear and clean, at the client's request: no arcs, grain or dust, and the room
+    // Clear and clean, at the client's request: no arcs or dust, and the room
     // bright; only the copy's side is shaded, enough to read it.
     overlay: {
       copyShade: 1,
@@ -333,7 +330,6 @@ export const heroSlides: HeroSlide[] = [
       bottomShade: 0.2,
       texture: null,
       glow: null,
-      grain: false,
     },
     // A little longer than the others, so the video is seen (it lasts 16.6 s).
     durationMs: 6000,

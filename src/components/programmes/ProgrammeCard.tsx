@@ -7,22 +7,23 @@ import { ArrowRight } from "lucide-react";
 import { LineIcon } from "@/components/ui/LineIcon";
 import type { Programme } from "@/data/programmes";
 import { copyItem, easeStrike } from "@/lib/animations";
+import { composited } from "@/lib/composited";
 
 const settle = { duration: 0.9, ease: easeStrike };
 
 /** The card is dealt in from the right. */
-const cardIn: Variants = {
+const cardIn: Variants = composited({
   enter: { opacity: 0, x: 110, y: 26 },
   center: { opacity: 1, x: 0, y: 0, transition: { ...settle, duration: 1.05 } },
-};
-const photoZoom: Variants = {
+});
+const photoZoom: Variants = composited({
   enter: { scale: 1.22 },
   center: { scale: 1, transition: { ...settle, duration: 1.5 } },
-};
-const tileIn: Variants = {
+});
+const tileIn: Variants = composited({
   enter: { scale: 0.4, opacity: 0, rotate: -18 },
   center: { scale: 1, opacity: 1, rotate: 0, transition: { type: "spring", stiffness: 260, damping: 17, delay: 0.25 } },
-};
+});
 const strokeIn: Variants = {
   enter: { pathLength: 0, opacity: 0 },
   center: {
@@ -31,10 +32,10 @@ const strokeIn: Variants = {
     transition: { pathLength: { ...settle, delay: 0.45 }, opacity: { duration: 0.1, delay: 0.45 } },
   },
 };
-const arrowIn: Variants = {
+const arrowIn: Variants = composited({
   enter: { opacity: 0, scale: 0.6 },
   center: { opacity: 1, scale: 1, transition: { ...settle, delay: 0.55 } },
-};
+});
 
 /** Upright again inside the leaning card (each line keeps to the card's slant). */
 const UPRIGHT = "skew-x-[6.5deg]";

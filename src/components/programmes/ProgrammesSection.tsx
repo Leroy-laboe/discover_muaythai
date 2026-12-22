@@ -17,6 +17,7 @@ import { REDUCED_MOTION, useMediaQuery } from "@/components/hero/HeroLife";
 import { Reveal, RevealScroll } from "@/components/ui/ScrollReveal";
 import { programmes } from "@/data/programmes";
 import { copyItem, easeStrike, ruleWipe } from "@/lib/animations";
+import { composited } from "@/lib/composited";
 import { ProgrammeCard } from "./ProgrammeCard";
 import { GlassButton } from "@/components/ui/GlassButton";
 
@@ -34,14 +35,14 @@ import { GlassButton } from "@/components/ui/GlassButton";
 const settle = { duration: 0.9, ease: easeStrike };
 
 /** Lines rise from behind a mask. */
-const lineIn: Variants = {
+const lineIn: Variants = composited({
   enter: { y: "135%" },
   center: { y: "0%", transition: settle },
-};
-const dividerIn: Variants = {
+});
+const dividerIn: Variants = composited({
   enter: { scaleY: 0 },
   center: { scaleY: 1, transition: { ...settle, duration: 1.1 } },
-};
+});
 
 /** When each group comes in on desktop: `t` 1 = the section's foot has reached the foot of the screen (its top the top, if it is one screen tall). */
 const CUE = { headline: 0.4, intro: 0.5, cards: [0.54, 0.61, 0.68, 0.75], controls: 0.82 };

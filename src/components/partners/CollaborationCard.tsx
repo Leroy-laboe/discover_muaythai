@@ -7,22 +7,23 @@ import { m, type Variants } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import { partnerById, type Collaboration } from "@/data/partners";
 import { copyItem, easeStrike } from "@/lib/animations";
+import { composited } from "@/lib/composited";
 import { PartnerLogo } from "./PartnerLogo";
 
 const settle = { duration: 0.9, ease: easeStrike };
 
-const cardIn: Variants = {
+const cardIn: Variants = composited({
   enter: { opacity: 0, y: 44 },
   center: { opacity: 1, y: 0, transition: { ...settle, duration: 1, staggerChildren: 0.07, delayChildren: 0.15 } },
-};
-const photoIn: Variants = {
+});
+const photoIn: Variants = composited({
   enter: { scale: 1.14 },
   center: { scale: 1, transition: { ...settle, duration: 1.3 } },
-};
-const pillIn: Variants = {
+});
+const pillIn: Variants = composited({
   enter: { opacity: 0, scale: 0.7 },
   center: { opacity: 1, scale: 1, transition: { type: "spring", stiffness: 380, damping: 22 } },
-};
+});
 
 /** The logos are drawn this much smaller on the cards than in the strip (as in the mockup). */
 const CARD_LOGO = 0.74;

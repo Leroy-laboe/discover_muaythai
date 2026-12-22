@@ -17,6 +17,7 @@ import { Reveal, RevealScroll } from "@/components/ui/ScrollReveal";
 import { GlassButton } from "@/components/ui/GlassButton";
 import { news } from "@/data/news";
 import { copyItem, easeStrike, ruleWipe } from "@/lib/animations";
+import { composited } from "@/lib/composited";
 import { NewsCarousel } from "./NewsCarousel";
 import { NewsSwipe } from "./NewsSwipe";
 
@@ -35,18 +36,18 @@ import { NewsSwipe } from "./NewsSwipe";
 
 const settle = { duration: 0.9, ease: easeStrike };
 
-const lineIn: Variants = {
+const lineIn: Variants = composited({
   enter: { y: "135%" },
   center: { y: "0%", transition: settle },
-};
-const dividerIn: Variants = {
+});
+const dividerIn: Variants = composited({
   enter: { scaleY: 0 },
   center: { scaleY: 1, transition: { ...settle, delay: 0.1 } },
-};
-const deckIn: Variants = {
+});
+const deckIn: Variants = composited({
   enter: { opacity: 0, y: 60 },
   center: { opacity: 1, y: 0, transition: { ...settle, duration: 1.2 } },
-};
+});
 
 /** When each group comes in on desktop: `t` 1 = the section's foot has reached the foot of the screen (its top the top, if it is one screen tall). */
 const CUE = {

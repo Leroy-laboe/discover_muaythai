@@ -7,22 +7,23 @@ import { m, type Variants } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import type { Location } from "@/data/locations";
 import { copyItem, easeStrike } from "@/lib/animations";
+import { composited } from "@/lib/composited";
 import { PlaceIcon } from "./PlaceIcon";
 
 const settle = { duration: 0.9, ease: easeStrike };
 
-const cardIn: Variants = {
+const cardIn: Variants = composited({
   enter: { opacity: 0, y: 48 },
   center: { opacity: 1, y: 0, transition: { ...settle, duration: 1, staggerChildren: 0.07, delayChildren: 0.18 } },
-};
-const photoIn: Variants = {
+});
+const photoIn: Variants = composited({
   enter: { scale: 1.16 },
   center: { scale: 1, transition: { ...settle, duration: 1.4 } },
-};
-const lipIn: Variants = {
+});
+const lipIn: Variants = composited({
   enter: { scaleX: 0.2, opacity: 0 },
   center: { scaleX: 1, opacity: 1, transition: { ...settle, duration: 1.1, delay: 0.25 } },
-};
+});
 
 /**
  * A place DMT works: its photo, then its name, a line about the work there and

@@ -1,17 +1,15 @@
 "use client";
 
 import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
-import type { MotionValue } from "framer-motion";
 import type { HeroSlide, HeroSurface } from "@/types/hero";
-import { HeroProgress } from "./HeroProgress";
+import { HeroProgress, type SlideTimer } from "./HeroProgress";
 
 interface HeroControlsProps {
   surface: HeroSurface;
   slides: HeroSlide[];
   index: number;
   playing: boolean;
-  progress: MotionValue<number>;
-  progressFull: boolean;
+  timer: SlideTimer;
   onPrev: () => void;
   onNext: () => void;
   onSelect: (index: number) => void;
@@ -46,8 +44,7 @@ export function HeroControls({
   slides,
   index,
   playing,
-  progress,
-  progressFull,
+  timer,
   onPrev,
   onNext,
   onSelect,
@@ -86,8 +83,7 @@ export function HeroControls({
           surface={surface}
           slides={slides}
           index={index}
-          progress={progress}
-          full={progressFull}
+          timer={timer}
           onSelect={onSelect}
         />
 

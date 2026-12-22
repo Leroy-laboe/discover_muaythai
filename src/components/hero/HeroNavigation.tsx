@@ -36,7 +36,7 @@ const atTop = () => false;
  * The site's top bar, laid out as in the chapter-01 mockup: logo | descriptor on the
  * left; links, search and "Get Involved" on the right. It stays fixed at the top of the
  * window the whole way down: transparent over the top of the hero (as in the mockup),
- * then on a dark glass bar, a little slimmer, once the page scrolls, so the white links
+ * then on a dark bar, a little slimmer, once the page scrolls, so the white links
  * read over every section, light ones included.
  */
 export function HeroNavigation({ surface, menuOpen, onOpenMenu }: HeroNavigationProps) {
@@ -56,10 +56,11 @@ export function HeroNavigation({ surface, menuOpen, onOpenMenu }: HeroNavigation
       data-scrolled={scrolled}
       className="group/bar fixed inset-x-0 top-0 z-40"
     >
-      {/* The backing fades in on its own layer, so only its opacity changes. */}
+      {/* The backing fades in on its own layer, so only its opacity changes. No blur behind it:
+          that would be worked out again for every frame of every scroll. */}
       <span
         aria-hidden
-        className="pointer-events-none absolute inset-0 border-b border-white/10 bg-ink/80 opacity-0 shadow-[0_10px_30px_-12px_rgb(0_0_0/0.6)] backdrop-blur-md transition-opacity duration-300 group-data-[scrolled=true]/bar:opacity-100"
+        className="pointer-events-none absolute inset-0 border-b border-white/10 bg-ink/[0.96] opacity-0 shadow-[0_10px_30px_-12px_rgb(0_0_0/0.6)] transition-opacity duration-300 group-data-[scrolled=true]/bar:opacity-100"
       />
       <nav
         aria-label="Primary"
